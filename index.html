@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>2027 清邁・清萊 散步導覽地圖（吉伊卡哇導遊版 v3）</title>
+<title>2027 清邁・清萊 散步導覽地圖（吉伊卡哇滿滿療癒版 v4）</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -11,12 +11,13 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
   :root {
-    --cream: #fffdf7;
+    --cream: #fffdf5;
     --pink: #ffb7c5;
-    --pink-soft: #ffe4ec;
+    --pink-soft: #ffe6ee;
     --blue: #a2d2ff;
-    --blue-soft: #e6f3ff;
-    --yellow: #fff3b0;
+    --blue-soft: #e6f4ff;
+    --yellow: #fff1a8;
+    --yellow-soft: #fff9d6;
     --cocoa: #5c4033;
     --cocoa-light: #8c6d5c;
     --mint: #b8e0d2;
@@ -36,14 +37,17 @@
     overflow: hidden;
   }
 
+  /* 可愛點點背景標題列 */
   .header {
-    background: var(--pink-soft);
-    border-bottom: 2.5px solid var(--cocoa);
-    padding: max(8px, env(safe-area-inset-top)) 14px 8px;
+    background-color: var(--pink-soft);
+    background-image: radial-gradient(#ffc8d6 1.5px, transparent 1.5px);
+    background-size: 12px 12px;
+    border-bottom: 3px solid var(--cocoa);
+    padding: max(8px, env(safe-area-inset-top)) 14px 9px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    box-shadow: 0 2px 0 rgba(92, 64, 51, 0.1);
+    box-shadow: 0 3px 0 rgba(92, 64, 51, 0.12);
     z-index: 1000;
     flex-shrink: 0;
   }
@@ -52,80 +56,125 @@
     align-items: center;
     gap: 8px;
   }
-  .title-badge {
-    background: #fff;
-    border: 2px solid var(--cocoa);
+  .trio-badges {
+    display: flex;
+    align-items: center;
+  }
+  .char-badge {
+    width: 30px;
+    height: 30px;
     border-radius: 50%;
-    width: 34px;
-    height: 34px;
+    border: 2.2px solid var(--cocoa);
+    background: #fff;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 18px;
     box-shadow: 1.5px 1.5px 0 var(--cocoa);
+    margin-right: -8px;
+    position: relative;
+  }
+  .char-badge:last-child { margin-right: 0; }
+  .char-badge svg { width: 24px; height: 24px; display: block; }
+
+  .title-text-box {
+    margin-left: 6px;
   }
   .title-text {
     font-weight: 700;
-    font-size: 16px;
+    font-size: 15.5px;
     line-height: 1.2;
+    text-shadow: 1px 1px 0 #fff;
   }
   .title-sub {
     font-size: 11px;
     color: var(--cocoa-light);
-    font-weight: 500;
+    font-weight: 700;
   }
   .loc-btn {
     background: var(--yellow);
-    border: 2px solid var(--cocoa);
+    border: 2.2px solid var(--cocoa);
     color: var(--cocoa);
     font-weight: 700;
     font-size: 12.5px;
     padding: 6px 12px;
     border-radius: 20px;
     cursor: pointer;
-    box-shadow: 1.5px 1.5px 0 var(--cocoa);
+    box-shadow: 2px 2px 0 var(--cocoa);
     font-family: inherit;
     white-space: nowrap;
   }
   .loc-btn:active { transform: translate(1.5px, 1.5px); box-shadow: none; }
 
+  /* 討伐/旅行日記風 Day 切換標籤 */
   .days {
     display: flex;
     gap: 7px;
     overflow-x: auto;
     padding: 8px 12px;
     background: var(--cream);
-    border-bottom: 2px dashed #e6d5c3;
+    border-bottom: 2.5px dashed #e6d5c3;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
     flex-shrink: 0;
   }
   .days::-webkit-scrollbar { display: none; }
   .day-btn {
-    border: 2px solid var(--cocoa);
+    border: 2.2px solid var(--cocoa);
     background: #fff;
     color: var(--cocoa);
     border-radius: 18px;
-    padding: 5px 13px;
+    padding: 5px 12px;
     font-size: 12.5px;
     font-weight: 700;
     white-space: nowrap;
     cursor: pointer;
-    box-shadow: 1.5px 1.5px 0 rgba(92, 64, 51, 0.22);
+    box-shadow: 2px 2px 0 rgba(92, 64, 51, 0.2);
     font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
   }
   .day-btn.active {
     background: var(--blue);
-    box-shadow: 1.5px 1.5px 0 var(--cocoa);
+    box-shadow: 2px 2px 0 var(--cocoa);
+    transform: translateY(-1px);
   }
 
-  /* 地圖與面板可切換比例，讓手機上地圖更清晰 */
-  #map {
+  /* 地圖與漂浮小裝飾 */
+  .map-wrap {
     flex: 1;
+    position: relative;
     width: 100%;
     min-height: 220px;
+  }
+  #map {
+    width: 100%;
+    height: 100%;
     z-index: 1;
   }
+  /* 淡淡的漫畫感濾鏡讓 OpenStreetMap 更柔和 */
+  .leaflet-tile-pane {
+    filter: saturate(0.82) brightness(1.03) sepia(0.08);
+  }
+  .map-sticker {
+    position: absolute;
+    bottom: 10px;
+    left: 10px;
+    z-index: 500;
+    background: rgba(255, 253, 245, 0.94);
+    border: 2px solid var(--cocoa);
+    border-radius: 14px;
+    padding: 4px 9px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--cocoa);
+    box-shadow: 2px 2px 0 rgba(92, 64, 51, 0.22);
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .map-sticker svg { width: 18px; height: 18px; }
 
   .kawaii-pin {
     background: #fff;
@@ -137,21 +186,39 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 2px 2px 0 rgba(92, 64, 51, 0.32);
+    box-shadow: 2px 2px 0 rgba(92, 64, 51, 0.35);
     font-family: inherit;
+    position: relative;
   }
   .kawaii-pin.food { background: var(--pink-soft); }
-  .kawaii-pin.hotel { background: var(--yellow); }
+  .kawaii-pin.hotel { background: var(--yellow-soft); }
   .kawaii-pin.spot { background: var(--blue-soft); }
-  .kawaii-pin.transit { background: var(--mint); }
+  .kawaii-pin.transit { background: var(--mint-soft); }
+  .kawaii-pin .pin-num {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    background: var(--cocoa);
+    color: #fff;
+    font-size: 9px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1.5px solid #fff;
+  }
 
-  /* 底部卡片：高度更節制、可滑動、預留 iPhone 底部安全距離 */
+  /* 底部卡片 */
   .panel {
-    background: var(--cream);
-    border-top: 2.5px solid var(--cocoa);
-    border-radius: 20px 20px 0 0;
+    background-color: var(--cream);
+    background-image: radial-gradient(#f2e4d5 1.2px, transparent 1.2px);
+    background-size: 14px 14px;
+    border-top: 3px solid var(--cocoa);
+    border-radius: 22px 22px 0 0;
     padding: 8px 14px max(18px, env(safe-area-inset-bottom));
-    box-shadow: 0 -4px 16px rgba(92, 64, 51, 0.12);
+    box-shadow: 0 -4px 16px rgba(92, 64, 51, 0.14);
     z-index: 1000;
     height: 44dvh;
     overflow-y: auto;
@@ -159,8 +226,8 @@
     flex-shrink: 0;
     transition: height 0.25s ease;
   }
-  .panel.expanded { height: 64dvh; }
-  .panel.collapsed { height: 118px; }
+  .panel.expanded { height: 65dvh; }
+  .panel.collapsed { height: 122px; }
 
   .panel-header-bar {
     display: flex;
@@ -179,24 +246,56 @@
   .toggle-size-btn {
     position: absolute;
     right: 0;
-    top: 0;
-    background: #fff;
-    border: 1.5px solid #d8c4b2;
-    color: var(--cocoa-light);
+    top: -1px;
+    background: var(--yellow);
+    border: 2px solid var(--cocoa);
+    color: var(--cocoa);
     font-size: 11px;
     font-weight: 700;
-    padding: 2px 8px;
-    border-radius: 10px;
+    padding: 2px 9px;
+    border-radius: 12px;
     cursor: pointer;
+    box-shadow: 1.5px 1.5px 0 var(--cocoa);
     font-family: inherit;
+  }
+
+  /* 角色加油小氣泡 */
+  .cheer-banner {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #fff;
+    border: 2px solid var(--cocoa);
+    border-radius: 14px;
+    padding: 6px 10px;
+    margin-bottom: 10px;
+    box-shadow: 2px 2px 0 var(--yellow);
+  }
+  .cheer-avatar {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--pink-soft);
+    border: 2px solid var(--cocoa);
+    border-radius: 50%;
+  }
+  .cheer-avatar svg { width: 26px; height: 26px; }
+  .cheer-text {
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--cocoa);
   }
 
   .next-card {
     background: #fff;
-    border: 2px solid var(--cocoa);
+    border: 2.2px solid var(--cocoa);
     border-radius: 16px;
     padding: 12px 13px;
-    box-shadow: 2.5px 2.5px 0 var(--pink);
+    box-shadow: 3px 3px 0 var(--pink);
     margin-bottom: 12px;
   }
   .badge-row {
@@ -234,7 +333,7 @@
   }
   .guide-box {
     background: #fffaf2;
-    border: 1.5px dashed #d7c3b2;
+    border: 1.8px dashed #d7c3b2;
     border-radius: 12px;
     padding: 9px 11px;
     font-size: 13px;
@@ -278,11 +377,11 @@
     display: flex;
     flex-direction: column;
     gap: 7px;
-    padding-bottom: 12px;
+    padding-bottom: 14px;
   }
   .nearby-item {
     background: #fff;
-    border: 1.8px solid #e6d5c3;
+    border: 2px solid #e6d5c3;
     border-radius: 14px;
     padding: 9px 12px;
     display: flex;
@@ -295,7 +394,7 @@
   .nearby-item.selected {
     background: var(--pink-soft);
     border-color: var(--cocoa);
-    box-shadow: 1.5px 1.5px 0 rgba(92, 64, 51, 0.25);
+    box-shadow: 2px 2px 0 rgba(92, 64, 51, 0.25);
   }
   .item-left {
     display: flex;
@@ -341,6 +440,7 @@
     font-family: inherit;
     color: var(--cocoa);
     max-width: 260px;
+    background: var(--cream);
   }
   .popup-title { font-weight: 700; font-size: 14px; margin-bottom: 3px; }
   .popup-time { font-size: 11.5px; color: var(--cocoa-light); margin-bottom: 5px; }
@@ -362,29 +462,60 @@
 
 <div class="header">
   <div class="title-wrap">
-    <div class="title-badge">🐻</div>
-    <div>
+    <div class="trio-badges" aria-hidden="true">
+      <div class="char-badge" title="吉伊">
+        <svg viewBox="0 0 64 64"><circle cx="18" cy="18" r="9" fill="#fff" stroke="#5c4033" stroke-width="3.5"/><circle cx="46" cy="18" r="9" fill="#fff" stroke="#5c4033" stroke-width="3.5"/><ellipse cx="32" cy="36" rx="23" ry="20" fill="#fff" stroke="#5c4033" stroke-width="3.5"/><circle cx="23" cy="34" r="3" fill="#5c4033"/><circle cx="41" cy="34" r="3" fill="#5c4033"/><ellipse cx="17" cy="40" rx="5" ry="3" fill="#ffb7c5"/><ellipse cx="47" cy="40" rx="5" ry="3" fill="#ffb7c5"/><path d="M28 40 Q30 43 32 40 Q34 43 36 40" fill="none" stroke="#5c4033" stroke-width="2.5" stroke-linecap="round"/></svg>
+      </div>
+      <div class="char-badge" style="background:#e6f4ff;" title="小八">
+        <svg viewBox="0 0 64 64"><path d="M14 26 L16 10 L28 20 Z" fill="#a2d2ff" stroke="#5c4033" stroke-width="3.5" stroke-linejoin="round"/><path d="M50 26 L48 10 L36 20 Z" fill="#a2d2ff" stroke="#5c4033" stroke-width="3.5" stroke-linejoin="round"/><ellipse cx="32" cy="37" rx="22" ry="19" fill="#fff" stroke="#5c4033" stroke-width="3.5"/><path d="M13 28 Q32 16 51 28 L49 23 Q32 12 15 23 Z" fill="#a2d2ff"/><circle cx="23" cy="35" r="3" fill="#5c4033"/><circle cx="41" cy="35" r="3" fill="#5c4033"/><ellipse cx="17" cy="41" rx="4.5" ry="2.8" fill="#ffb7c5"/><ellipse cx="47" cy="41" rx="4.5" ry="2.8" fill="#ffb7c5"/><path d="M28 41 Q32 45 36 41" fill="none" stroke="#5c4033" stroke-width="2.5" stroke-linecap="round"/></svg>
+      </div>
+      <div class="char-badge" style="background:#fff9d6;" title="烏薩奇">
+        <svg viewBox="0 0 64 64"><ellipse cx="22" cy="14" rx="5.5" ry="12" fill="#fff1a8" stroke="#5c4033" stroke-width="3.2"/><ellipse cx="42" cy="14" rx="5.5" ry="12" fill="#fff1a8" stroke="#5c4033" stroke-width="3.2"/><ellipse cx="32" cy="38" rx="21" ry="18" fill="#fff1a8" stroke="#5c4033" stroke-width="3.5"/><circle cx="23" cy="36" r="3" fill="#5c4033"/><circle cx="41" cy="36" r="3" fill="#5c4033"/><ellipse cx="17" cy="42" rx="4.5" ry="2.8" fill="#ffb7c5"/><ellipse cx="47" cy="42" rx="4.5" ry="2.8" fill="#ffb7c5"/><path d="M28 42 Q32 40 36 42" fill="none" stroke="#5c4033" stroke-width="2.5" stroke-linecap="round"/></svg>
+      </div>
+    </div>
+    <div class="title-text-box">
       <div class="title-text">清邁・清萊散步地圖</div>
-      <div class="title-sub">2027/01/23 – 01/28 · 專業導遊版 v3</div>
+      <div class="title-sub">2027/01/23 – 01/28 · 吉伊卡哇版 v4</div>
     </div>
   </div>
   <button class="loc-btn" onclick="locateUser()">📍 定位我</button>
 </div>
 
 <div class="days" id="day-tabs">
-  <button class="day-btn active" onclick="renderDay(1)">Day 1 · 抵達清邁</button>
-  <button class="day-btn" onclick="renderDay(2)">Day 2 · 大象夜市</button>
-  <button class="day-btn" onclick="renderDay(3)">Day 3 · 前往清萊</button>
-  <button class="day-btn" onclick="renderDay(4)">Day 4 · 金三角</button>
-  <button class="day-btn" onclick="renderDay(5)">Day 5 · 茶園別墅</button>
-  <button class="day-btn" onclick="renderDay(6)">Day 6 · 回家囉</button>
+  <button class="day-btn active" onclick="renderDay(1)">🌸 Day 1 · 抵達清邁</button>
+  <button class="day-btn" onclick="renderDay(2)">🐘 Day 2 · 大象夜市</button>
+  <button class="day-btn" onclick="renderDay(3)">♨️ Day 3 · 前往清萊</button>
+  <button class="day-btn" onclick="renderDay(4)">💙 Day 4 · 金三角</button>
+  <button class="day-btn" onclick="renderDay(5)">🦁 Day 5 · 茶園別墅</button>
+  <button class="day-btn" onclick="renderDay(6)">✨ Day 6 · 回家囉</button>
 </div>
 
-<div id="map"></div>
+<div class="map-wrap">
+  <div id="map"></div>
+  <div class="map-sticker">
+    <svg viewBox="0 0 64 64"><circle cx="18" cy="18" r="9" fill="#fff" stroke="#5c4033" stroke-width="4"/><circle cx="46" cy="18" r="9" fill="#fff" stroke="#5c4033" stroke-width="4"/><ellipse cx="32" cy="36" rx="23" ry="20" fill="#fff" stroke="#5c4033" stroke-width="4"/><circle cx="23" cy="34" r="3" fill="#5c4033"/><circle cx="41" cy="34" r="3" fill="#5c4033"/><ellipse cx="17" cy="40" rx="5" ry="3" fill="#ffb7c5"/><ellipse cx="47" cy="40" rx="5" ry="3" fill="#ffb7c5"/></svg>
+    <span id="sticker-text">わぁ〜！出發泰北！</span>
+  </div>
+</div>
 
 <div class="panel" id="info-panel"></div>
 
 <script>
+const charSvgs = {
+  chiikawa: `<svg viewBox="0 0 64 64"><circle cx="18" cy="18" r="9" fill="#fff" stroke="#5c4033" stroke-width="3.5"/><circle cx="46" cy="18" r="9" fill="#fff" stroke="#5c4033" stroke-width="3.5"/><ellipse cx="32" cy="36" rx="23" ry="20" fill="#fff" stroke="#5c4033" stroke-width="3.5"/><circle cx="23" cy="34" r="3" fill="#5c4033"/><circle cx="41" cy="34" r="3" fill="#5c4033"/><ellipse cx="17" cy="40" rx="5" ry="3" fill="#ffb7c5"/><ellipse cx="47" cy="40" rx="5" ry="3" fill="#ffb7c5"/><path d="M28 40 Q30 43 32 40 Q34 43 36 40" fill="none" stroke="#5c4033" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+  hachiware: `<svg viewBox="0 0 64 64"><path d="M14 26 L16 10 L28 20 Z" fill="#a2d2ff" stroke="#5c4033" stroke-width="3.5" stroke-linejoin="round"/><path d="M50 26 L48 10 L36 20 Z" fill="#a2d2ff" stroke="#5c4033" stroke-width="3.5" stroke-linejoin="round"/><ellipse cx="32" cy="37" rx="22" ry="19" fill="#fff" stroke="#5c4033" stroke-width="3.5"/><path d="M13 28 Q32 16 51 28 L49 23 Q32 12 15 23 Z" fill="#a2d2ff"/><circle cx="23" cy="35" r="3" fill="#5c4033"/><circle cx="41" cy="35" r="3" fill="#5c4033"/><ellipse cx="17" cy="41" rx="4.5" ry="2.8" fill="#ffb7c5"/><ellipse cx="47" cy="41" rx="4.5" ry="2.8" fill="#ffb7c5"/><path d="M28 41 Q32 45 36 41" fill="none" stroke="#5c4033" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+  usagi: `<svg viewBox="0 0 64 64"><ellipse cx="22" cy="14" rx="5.5" ry="12" fill="#fff1a8" stroke="#5c4033" stroke-width="3.2"/><ellipse cx="42" cy="14" rx="5.5" ry="12" fill="#fff1a8" stroke="#5c4033" stroke-width="3.2"/><ellipse cx="32" cy="38" rx="21" ry="18" fill="#fff1a8" stroke="#5c4033" stroke-width="3.5"/><circle cx="23" cy="36" r="3" fill="#5c4033"/><circle cx="41" cy="36" r="3" fill="#5c4033"/><ellipse cx="17" cy="42" rx="4.5" ry="2.8" fill="#ffb7c5"/><ellipse cx="47" cy="42" rx="4.5" ry="2.8" fill="#ffb7c5"/><path d="M28 42 Q32 40 36 42" fill="none" stroke="#5c4033" stroke-width="2.5" stroke-linecap="round"/></svg>`
+};
+
+const dayCheers = {
+  1: { char: 'chiikawa', bg: '#ffe6ee', sticker: 'わぁ〜！抵達清邁！', text: '吉伊：哇～清邁到囉！晚上記得準時 19:00 去吃黑森林餐廳喔！' },
+  2: { char: 'usagi', bg: '#fff9d6', sticker: 'ヤハ！去找大象！', text: '烏薩奇：ヤハ！今天要去大象保護區跟週日夜市！記得帶泳衣毛巾！' },
+  3: { char: 'hachiware', bg: '#e6f4ff', sticker: 'なんとかなれーッ！', text: '小八：往清萊出發！溫泉休息站泡腳超舒服，晚上還有點燈秀喔！' },
+  4: { char: 'chiikawa', bg: '#ffe6ee', sticker: '藍色冰淇淋超讚！', text: '吉伊：今天有金三角遊船跟超美藍廟！別忘了吃蝶豆花椰子冰淇淋！' },
+  5: { char: 'usagi', bg: '#fff9d6', sticker: 'プルャ！茶園跑跳！', text: '烏薩奇：ウラ！早上 08:00 出發去聖獅公園！晚上住超棒泳池別墅！' },
+  6: { char: 'hachiware', bg: '#e6f4ff', sticker: '下次再一起來玩！', text: '小八：滿載回憶回家囉～廢氏專車 08:30 準時送大家去機場！' }
+};
+
 const itinerary = {
   1: [
     {
@@ -644,7 +775,7 @@ let routeLine = null;
 let userPos = null;
 let currentDay = 1;
 let selectedStopIdx = null;
-let panelState = 'normal'; // 'normal', 'expanded', 'collapsed'
+let panelState = 'normal';
 
 function haversine(lat1, lon1, lat2, lon2) {
   const R = 6371, dLat = (lat2-lat1)*Math.PI/180, dLon = (lon2-lon1)*Math.PI/180;
@@ -665,16 +796,26 @@ function togglePanelSize() {
     panel.className = 'panel';
   }
   const btn = document.getElementById('panel-toggle-btn');
-  if (btn) btn.textContent = panelState === 'expanded' ? '收合' : (panelState === 'collapsed' ? '展開' : '放大');
+  if (btn) btn.textContent = panelState === 'expanded' ? '收合 ▼' : (panelState === 'collapsed' ? '展開 ▲' : '放大 ▲');
   setTimeout(() => map.invalidateSize(), 260);
 }
 
 function getPanelHeader() {
-  const label = panelState === 'expanded' ? '收合' : (panelState === 'collapsed' ? '展開' : '放大');
+  const label = panelState === 'expanded' ? '收合 ▼' : (panelState === 'collapsed' ? '展開 ▲' : '放大 ▲');
   return `
     <div class="panel-header-bar" onclick="togglePanelSize()">
       <div class="panel-handle"></div>
       <button class="toggle-size-btn" id="panel-toggle-btn" type="button">${label}</button>
+    </div>
+  `;
+}
+
+function getCheerBanner(day) {
+  const c = dayCheers[day] || dayCheers[1];
+  return `
+    <div class="cheer-banner">
+      <div class="cheer-avatar" style="background:${c.bg};">${charSvgs[c.char]}</div>
+      <div class="cheer-text">${c.text}</div>
     </div>
   `;
 }
@@ -686,6 +827,9 @@ function renderDay(day) {
     btn.classList.toggle('active', idx + 1 === day);
   });
 
+  const c = dayCheers[day] || dayCheers[1];
+  document.getElementById('sticker-text').textContent = c.sticker;
+
   dayLayer.clearLayers();
   if (routeLine) { map.removeLayer(routeLine); routeLine = null; }
 
@@ -695,9 +839,9 @@ function renderDay(day) {
   stops.forEach((s, i) => {
     const icon = L.divIcon({
       className: '',
-      html: `<div class="kawaii-pin ${s.type}" style="width:34px;height:34px;">${s.icon}</div>`,
-      iconSize: [34, 34],
-      iconAnchor: [17, 17]
+      html: `<div class="kawaii-pin ${s.type}" style="width:36px;height:36px;">${s.icon}<span class="pin-num">${i+1}</span></div>`,
+      iconSize: [36, 36],
+      iconAnchor: [18, 18]
     });
     L.marker([s.lat, s.lng], { icon }).addTo(dayLayer)
       .bindPopup(`
@@ -713,7 +857,7 @@ function renderDay(day) {
   });
 
   if (latlngs.length > 1) {
-    L.polyline(latlngs, { color: '#ff8fab', weight: 4, dashArray: '8, 8' }).addTo(dayLayer);
+    L.polyline(latlngs, { color: '#ff8fab', weight: 4.5, dashArray: '9, 9' }).addTo(dayLayer);
   }
   if (latlngs.length) {
     map.fitBounds(latlngs, { padding: [36, 36] });
@@ -738,7 +882,6 @@ async function updatePanel(keepSelection) {
   const stops = itinerary[currentDay] || [];
   const panel = document.getElementById('info-panel');
 
-  // 若已選取某個景點，優先顯示其完整導遊解說卡片
   if (keepSelection && selectedStopIdx !== null && stops[selectedStopIdx]) {
     const s = stops[selectedStopIdx];
     const wClass = s.wheel === 'ok' ? 'wheel-ok' : 'wheel-warn';
@@ -762,6 +905,7 @@ async function updatePanel(keepSelection) {
 
     panel.innerHTML = `
       ${getPanelHeader()}
+      ${getCheerBanner(currentDay)}
       <div class="next-card">
         <div class="badge-row">
           <span class="badge time">⏰ ${s.time}</span>
@@ -786,7 +930,6 @@ async function updatePanel(keepSelection) {
     return;
   }
 
-  // 尚未定位
   if (!userPos) {
     const listHtml = stops.map((s, i) => `
       <div class="nearby-item" onclick="focusStop(${i})">
@@ -803,6 +946,7 @@ async function updatePanel(keepSelection) {
 
     panel.innerHTML = `
       ${getPanelHeader()}
+      ${getCheerBanner(currentDay)}
       <div class="next-card">
         <div class="badge-row">
           <span class="badge">🐾 Day ${currentDay} · ${stops.length} 站</span>
@@ -816,7 +960,6 @@ async function updatePanel(keepSelection) {
     return;
   }
 
-  // 已開啟定位
   const indexed = stops.map((s, idx) => ({ ...s, idx, dist: haversine(userPos.lat, userPos.lng, s.lat, s.lng) }))
                        .sort((a, b) => a.dist - b.dist);
   const nearest = indexed[0];
@@ -852,6 +995,7 @@ async function updatePanel(keepSelection) {
 
   panel.innerHTML = `
     ${getPanelHeader()}
+    ${getCheerBanner(currentDay)}
     <div class="next-card">
       <div class="badge-row">
         <span class="badge">🎀 最近／下一站</span>
