@@ -483,9 +483,9 @@ function locateUser() {
     }
     updatePanel();
   }, err => {
-    alert('無法取得定位，請確認：
-1. 已允許瀏覽器定位權限
-2. 必須透過 https:// 網址（如 Netlify / GitHub Pages）開啟喔！');
+   alert('無法取得定位，請確認：\n
+         1. 已允許瀏覽器定位權限\n
+         2. 必須透過 https:// 網址開啟喔！');
   }, { enableHighAccuracy: true });
 }
 
