@@ -2,8 +2,8 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>2027 清邁・清萊 散步導覽地圖（吉伊卡哇導遊版 v2）</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>2027 清邁・清萊 散步導覽地圖（吉伊卡哇導遊版 v3）</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -24,7 +24,7 @@
     --orange-soft: #fff0db;
   }
 
-  * { box-sizing: border-box; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
     margin: 0;
     font-family: "Zen Maru Gothic", "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
@@ -38,13 +38,14 @@
 
   .header {
     background: var(--pink-soft);
-    border-bottom: 3px solid var(--cocoa);
-    padding: 10px 14px;
+    border-bottom: 2.5px solid var(--cocoa);
+    padding: max(8px, env(safe-area-inset-top)) 14px 8px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    box-shadow: 0 3px 0 rgba(92, 64, 51, 0.12);
+    box-shadow: 0 2px 0 rgba(92, 64, 51, 0.1);
     z-index: 1000;
+    flex-shrink: 0;
   }
   .title-wrap {
     display: flex;
@@ -53,19 +54,19 @@
   }
   .title-badge {
     background: #fff;
-    border: 2.5px solid var(--cocoa);
+    border: 2px solid var(--cocoa);
     border-radius: 50%;
-    width: 36px;
-    height: 36px;
+    width: 34px;
+    height: 34px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 19px;
-    box-shadow: 2px 2px 0 var(--cocoa);
+    font-size: 18px;
+    box-shadow: 1.5px 1.5px 0 var(--cocoa);
   }
   .title-text {
     font-weight: 700;
-    font-size: 15.5px;
+    font-size: 16px;
     line-height: 1.2;
   }
   .title-sub {
@@ -75,65 +76,68 @@
   }
   .loc-btn {
     background: var(--yellow);
-    border: 2.5px solid var(--cocoa);
+    border: 2px solid var(--cocoa);
     color: var(--cocoa);
     font-weight: 700;
     font-size: 12.5px;
     padding: 6px 12px;
     border-radius: 20px;
     cursor: pointer;
-    box-shadow: 2px 2px 0 var(--cocoa);
-    transition: transform 0.1s;
+    box-shadow: 1.5px 1.5px 0 var(--cocoa);
     font-family: inherit;
     white-space: nowrap;
   }
-  .loc-btn:active { transform: translate(2px, 2px); box-shadow: none; }
+  .loc-btn:active { transform: translate(1.5px, 1.5px); box-shadow: none; }
 
   .days {
     display: flex;
-    gap: 8px;
+    gap: 7px;
     overflow-x: auto;
-    padding: 9px 12px;
+    padding: 8px 12px;
     background: var(--cream);
     border-bottom: 2px dashed #e6d5c3;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
+    flex-shrink: 0;
   }
   .days::-webkit-scrollbar { display: none; }
   .day-btn {
-    border: 2.5px solid var(--cocoa);
+    border: 2px solid var(--cocoa);
     background: #fff;
     color: var(--cocoa);
-    border-radius: 20px;
+    border-radius: 18px;
     padding: 5px 13px;
     font-size: 12.5px;
     font-weight: 700;
     white-space: nowrap;
     cursor: pointer;
-    box-shadow: 2px 2px 0 rgba(92, 64, 51, 0.25);
+    box-shadow: 1.5px 1.5px 0 rgba(92, 64, 51, 0.22);
     font-family: inherit;
   }
   .day-btn.active {
     background: var(--blue);
-    box-shadow: 2px 2px 0 var(--cocoa);
+    box-shadow: 1.5px 1.5px 0 var(--cocoa);
   }
 
+  /* 地圖與面板可切換比例，讓手機上地圖更清晰 */
   #map {
     flex: 1;
     width: 100%;
+    min-height: 220px;
     z-index: 1;
   }
+
   .kawaii-pin {
     background: #fff;
     border: 2.5px solid var(--cocoa);
     border-radius: 50%;
     color: var(--cocoa);
     font-weight: 700;
-    font-size: 14px;
+    font-size: 15px;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 2px 2px 0 rgba(92, 64, 51, 0.35);
+    box-shadow: 2px 2px 0 rgba(92, 64, 51, 0.32);
     font-family: inherit;
   }
   .kawaii-pin.food { background: var(--pink-soft); }
@@ -141,114 +145,193 @@
   .kawaii-pin.spot { background: var(--blue-soft); }
   .kawaii-pin.transit { background: var(--mint); }
 
+  /* 底部卡片：高度更節制、可滑動、預留 iPhone 底部安全距離 */
   .panel {
     background: var(--cream);
-    border-top: 3px solid var(--cocoa);
-    border-radius: 22px 22px 0 0;
-    padding: 10px 14px 16px;
+    border-top: 2.5px solid var(--cocoa);
+    border-radius: 20px 20px 0 0;
+    padding: 8px 14px max(18px, env(safe-area-inset-bottom));
     box-shadow: 0 -4px 16px rgba(92, 64, 51, 0.12);
     z-index: 1000;
-    max-height: 46vh;
+    height: 44dvh;
     overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    flex-shrink: 0;
+    transition: height 0.25s ease;
+  }
+  .panel.expanded { height: 64dvh; }
+  .panel.collapsed { height: 118px; }
+
+  .panel-header-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    padding: 4px 0 10px;
+    cursor: pointer;
   }
   .panel-handle {
-    width: 42px;
+    width: 44px;
     height: 5px;
-    background: #e0cfc0;
+    background: #d8c4b2;
     border-radius: 10px;
-    margin: 0 auto 10px;
   }
-  .next-card {
+  .toggle-size-btn {
+    position: absolute;
+    right: 0;
+    top: 0;
     background: #fff;
-    border: 2.5px solid var(--cocoa);
-    border-radius: 16px;
-    padding: 10px 12px;
-    box-shadow: 3px 3px 0 var(--pink);
-    margin-bottom: 10px;
-  }
-  .badge {
-    display: inline-block;
-    background: var(--pink);
-    color: var(--cocoa);
+    border: 1.5px solid #d8c4b2;
+    color: var(--cocoa-light);
     font-size: 11px;
     font-weight: 700;
     padding: 2px 8px;
     border-radius: 10px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .next-card {
+    background: #fff;
+    border: 2px solid var(--cocoa);
+    border-radius: 16px;
+    padding: 12px 13px;
+    box-shadow: 2.5px 2.5px 0 var(--pink);
+    margin-bottom: 12px;
+  }
+  .badge-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 6px;
+  }
+  .badge {
+    display: inline-block;
+    background: var(--pink-soft);
+    color: var(--cocoa);
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 10px;
     border: 1.5px solid var(--cocoa);
-    margin-bottom: 4px;
-    margin-right: 4px;
   }
   .badge.wheel-ok { background: var(--mint-soft); }
   .badge.wheel-warn { background: var(--orange-soft); }
+  .badge.time { background: var(--yellow); }
+
   .next-title {
     font-weight: 700;
-    font-size: 15px;
+    font-size: 16.5px;
+    line-height: 1.3;
     color: var(--cocoa);
+    margin-bottom: 4px;
   }
-  .meta {
-    font-size: 12px;
+  .meta-line {
+    font-size: 12.5px;
     color: var(--cocoa-light);
-    margin: 4px 0 6px;
+    margin-bottom: 8px;
     line-height: 1.45;
   }
   .guide-box {
-    background: var(--cream);
+    background: #fffaf2;
     border: 1.5px dashed #d7c3b2;
-    border-radius: 10px;
-    padding: 7px 9px;
-    font-size: 12px;
-    line-height: 1.5;
-    margin: 6px 0 8px;
+    border-radius: 12px;
+    padding: 9px 11px;
+    font-size: 13px;
+    line-height: 1.55;
+    margin-bottom: 10px;
   }
-  .guide-box div { margin-bottom: 3px; }
-  .guide-box div:last-child { margin-bottom: 0; }
+  .guide-box p { margin: 0 0 6px; }
+  .guide-box p:last-child { margin-bottom: 0; }
+
   .btn-row {
-    display: flex;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     gap: 8px;
-    flex-wrap: wrap;
   }
   .nav-btn {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
+    justify-content: center;
+    gap: 5px;
     background: var(--blue);
     color: var(--cocoa);
     text-decoration: none;
-    padding: 6px 12px;
+    padding: 8px 10px;
     border-radius: 14px;
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 700;
     border: 2px solid var(--cocoa);
     box-shadow: 2px 2px 0 var(--cocoa);
   }
   .nav-btn.secondary { background: var(--yellow); }
+  .nav-btn:active { transform: translate(1.5px, 1.5px); box-shadow: none; }
+
+  .section-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--cocoa-light);
+    margin: 4px 2px 7px;
+  }
 
   .nearby-list {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 7px;
+    padding-bottom: 12px;
   }
   .nearby-item {
     background: #fff;
-    border: 2px solid #e6d5c3;
-    border-radius: 12px;
-    padding: 7px 10px;
+    border: 1.8px solid #e6d5c3;
+    border-radius: 14px;
+    padding: 9px 12px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    font-size: 12.5px;
     cursor: pointer;
-    gap: 8px;
+    gap: 10px;
+    transition: background 0.15s;
   }
-  .nearby-item:hover, .nearby-item.selected { background: var(--pink-soft); border-color: var(--cocoa); }
+  .nearby-item.selected {
+    background: var(--pink-soft);
+    border-color: var(--cocoa);
+    box-shadow: 1.5px 1.5px 0 rgba(92, 64, 51, 0.25);
+  }
+  .item-left {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+  }
+  .item-icon {
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .item-info {
+    min-width: 0;
+  }
+  .item-name {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--cocoa);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .item-sub {
+    font-size: 11.5px;
+    color: var(--cocoa-light);
+    margin-top: 1px;
+  }
   .dist-pill {
-    background: var(--mint);
+    background: var(--mint-soft);
     border: 1.5px solid var(--cocoa);
     border-radius: 10px;
-    padding: 1px 7px;
-    font-size: 11px;
+    padding: 2px 8px;
+    font-size: 11.5px;
     font-weight: 700;
     white-space: nowrap;
+    flex-shrink: 0;
   }
 
   .leaflet-popup-content-wrapper {
@@ -257,21 +340,20 @@
     box-shadow: 3px 3px 0 rgba(92, 64, 51, 0.25);
     font-family: inherit;
     color: var(--cocoa);
-    max-width: 270px;
+    max-width: 260px;
   }
   .popup-title { font-weight: 700; font-size: 14px; margin-bottom: 3px; }
-  .popup-time { font-size: 11.5px; color: var(--cocoa-light); margin-bottom: 4px; }
-  .popup-guide { font-size: 12px; line-height: 1.45; margin-bottom: 5px; }
-  .popup-tag { font-size: 11.5px; background: var(--cream); border-radius: 8px; padding: 3px 6px; margin-bottom: 6px; border: 1px solid #e6d5c3; }
+  .popup-time { font-size: 11.5px; color: var(--cocoa-light); margin-bottom: 5px; }
+  .popup-guide { font-size: 12px; line-height: 1.45; margin-bottom: 6px; }
   .popup-link {
     display: inline-block;
     background: var(--pink-soft);
     border: 1.5px solid var(--cocoa);
     color: var(--cocoa) !important;
     text-decoration: none;
-    padding: 3px 9px;
+    padding: 4px 10px;
     border-radius: 10px;
-    font-size: 11.5px;
+    font-size: 12px;
     font-weight: 700;
   }
 </style>
@@ -282,8 +364,8 @@
   <div class="title-wrap">
     <div class="title-badge">🐻</div>
     <div>
-      <div class="title-text">清邁・清萊散步導覽地圖</div>
-      <div class="title-sub">2027/01/23 – 01/28 · 專業導遊版 v2</div>
+      <div class="title-text">清邁・清萊散步地圖</div>
+      <div class="title-sub">2027/01/23 – 01/28 · 專業導遊版 v3</div>
     </div>
   </div>
   <button class="loc-btn" onclick="locateUser()">📍 定位我</button>
@@ -300,9 +382,7 @@
 
 <div id="map"></div>
 
-<div class="panel" id="info-panel">
-  <div class="panel-handle"></div>
-</div>
+<div class="panel" id="info-panel"></div>
 
 <script>
 const itinerary = {
@@ -311,43 +391,43 @@ const itinerary = {
       time: "10:25", name: "清邁國際機場 (CNX)", type: "transit", icon: "✈️", lat: 18.7668, lng: 98.9626,
       wheel: "ok", wheelText: "♿ 全程無障礙",
       guide: "搭乘華航 CI851 抵達清邁！出關後至國際航廈「等候區」，尋找舉著 Hank Lee 接機牌的清邁廢氏（CMJ）司機。",
-      must: "出發前先確認 6 人泰銖現金與網卡開通。",
-      tip: "若有班機延誤或提早，請務必第一時間通知包車團隊。"
+      must: "確認 6 人泰銖現金與網卡開通。",
+      tip: "若有班機延誤或提早，請務必提早通知包車團隊。"
     },
     {
       time: "12:00", name: "Elephant POOPOOPAPER Park", type: "spot", icon: "🐘", lat: 18.9219, lng: 98.9324,
       wheel: "ok", wheelText: "♿ 平緩好推",
       guide: "用大象吃下的高纖維草料洗淨、蒸煮、曬乾製成環保紙，零砍伐且完全沒臭味！帶小朋友做 DIY 筆記本超有趣。",
       must: "必體驗：大象便便造紙 DIY 互動區。",
-      tip: "DIY 區有遮蔭，停留約 1 小時 20 分，園區平緩友善輪椅。"
+      tip: "DIY 區有遮蔭，停留約 1 小時 20 分。"
     },
     {
       time: "14:10", name: "Royal Project Kitchen", type: "food", icon: "🍽️", lat: 18.7495, lng: 98.9288,
       wheel: "ok", wheelText: "♿ 室內冷氣舒適",
       guide: "泰王拉瑪九世推動的「皇家計畫」直營餐廳，食材全是清邁高山無毒農作，環境乾淨清爽。",
-      must: "必點：皇家農場新鮮蔬菜、酪梨沙拉與炸彩虹鱒魚。",
+      must: "必點：皇家農場蔬菜、酪梨沙拉與炸彩虹鱒魚。",
       tip: "營業至 17:00，預留約 70 分鐘用餐與如廁。"
     },
     {
       time: "15:30", name: "清邁夜間動物園", type: "spot", icon: "🦒", lat: 18.7420, lng: 98.9182,
       wheel: "ok", wheelText: "♿ 遊園車友善",
-      guide: "搭敞篷遊園車就能近距離看長頸鹿、斑馬與肉食動物，幾乎不用走太多路就能玩得很盡興。",
-      must: "必搭：草食動物區與肉食動物區夜間遊園車。",
-      tip: "傍晚後山邊微涼，記得幫長輩與孩子準備薄外套。"
+      guide: "搭敞篷遊園車就能近距離看長頸鹿、斑馬與肉食動物，不用走太多路就能玩得很盡興。",
+      must: "必搭：草食與肉食動物區夜間遊園車。",
+      tip: "傍晚後山邊微涼，記得幫長輩與孩子備薄外套。"
     },
     {
       time: "19:00", name: "黑森林餐廳", type: "food", icon: "🌿", lat: 18.7327, lng: 98.9234,
       wheel: "warn", wheelText: "⚠️ 石板路微濕",
       guide: "蟬聯多年米其林必比登，坐在瀑布、蕨類與霧氣環繞的森林裡吃道地泰北菜。已確認 19:00 訂位（Hank Lee，6 位）。",
       must: "必點：柚子沙拉、酥炸鮮魚、冬蔭功湯。",
-      tip: "夜間燈光氣氛極佳，帶長輩行走時請留意石板路微濕。"
+      tip: "夜間燈光氣氛極佳，帶長輩行走留意石板路微濕。"
     },
     {
       time: "20:55", name: "Chiang Mai Marriott Hotel", type: "hotel", icon: "🏨", lat: 18.7824, lng: 98.9991,
       wheel: "ok", wheelText: "♿ 五星無障礙",
       guide: "入住清邁最方便的五星萬豪酒店（3 間 Executive Suite），預計 20:55 抵達辦理 Check-in。",
-      must: "享受舒適套房與豐富早餐。",
-      tip: "地點超好，旁邊就是夜市商圈。"
+      must: "舒適套房與豐富早餐。",
+      tip: "旁邊就是夜市商圈，機能超好。"
     }
   ],
   2: [
@@ -355,80 +435,80 @@ const itinerary = {
       time: "07:00", name: "Chiang Mai Marriott Hotel", type: "hotel", icon: "🏨", lat: 18.7824, lng: 98.9991,
       wheel: "ok", wheelText: "♿ 五星無障礙",
       guide: "07:00 準時在大廳集合出發，前往山區大象保護區（車程約 75 分鐘）。",
-      must: "出發前確認隨身帶齊：泳衣、毛巾、替換衣物。",
-      tip: "只需記下護照號碼供保險填寫，無需攜帶護照正本。"
+      must: "隨身帶齊：泳衣、毛巾、替換衣物。",
+      tip: "只需記下護照號碼供保險填寫，免帶正本。"
     },
     {
       time: "08:15", name: "Elephant Jungle Sanctuary", type: "spot", icon: "🐘", lat: 18.6130, lng: 98.7690,
       wheel: "warn", wheelText: "⚠️ 山區泥土路",
-      guide: "不騎大象、不看表演的友善保育營！重點是幫大象準備草藥球、餵食與認識大象習性（E-voucher #7106-072）。",
-      must: "包含：英語導遊、傳統餐點、餵食飼料、活動照片連結。",
-      tip: "現場有更衣室、淋浴間與置物櫃；電話 083 5624 263。"
+      guide: "不騎大象、不看表演的友善保育營！幫大象準備草藥球、餵食與認識大象習性（E-voucher #7106-072）。",
+      must: "含英語導遊、傳統餐點、餵食飼料、照片連結。",
+      tip: "現場有淋浴間與置物櫃；電話 083 5624 263。"
     },
     {
       time: "12:15", name: "湄旺河竹筏漂流", type: "spot", icon: "🛶", lat: 18.6225, lng: 98.7630,
       wheel: "warn", wheelText: "⚠️ 需踏淺水",
-      guide: "水流非常平緩的傳統竹筏體驗，兩側是泰北原始山谷，吹著風非常放鬆療癒。",
+      guide: "水流平緩的傳統竹筏體驗，兩側是泰北原始山谷，吹著風非常放鬆療癒。",
       must: "體驗泰北最悠閒的竹筏漂流。",
-      tip: "上下竹筏會踏到淺水，建議穿水陸兩用鞋／拖鞋，手機裝防水袋。"
+      tip: "建議穿水陸兩用鞋／拖鞋，手機裝防水袋。"
     },
     {
       time: "16:30", name: "清邁週日夜市 / 塔佩門", type: "food", icon: "🏮", lat: 18.7876, lng: 98.9934,
       wheel: "warn", wheelText: "⚠️ 人潮較多",
-      guide: "全泰北規模最大的手作市集，從塔佩門一路延伸，街頭藝人、木雕、精油香氛與道地小吃應有盡有。",
-      must: "必逛：塔佩門紅磚牆拍照、手作香氛與現榨果汁。",
-      tip: "建議先約定集合點（如塔佩門廣場），記得準備泰銖小鈔。"
+      guide: "全泰北規模最大的手作市集，從塔佩門一路延伸，街頭藝人、木雕、精油香氛與小吃應有盡有。",
+      must: "必逛：塔佩門紅磚牆拍照、手作香氛。",
+      tip: "先約定集合點（如塔佩門廣場），備好泰銖小鈔。"
     }
   ],
   3: [
     {
       time: "09:00", name: "Chiang Mai Marriott Hotel", type: "hotel", icon: "🏨", lat: 18.7824, lng: 98.9991,
       wheel: "ok", wheelText: "♿ 五星無障礙",
-      guide: "退房出發移師清萊！行李全部交給廢氏包車，沿著風景優美的 118 號公路往東北前進。",
+      guide: "退房出發移師清萊！行李全部交給廢氏包車，沿著 118 號公路往東北前進。",
       must: "上車前檢查房內有無遺留物品。",
       tip: "車程中段會停靠溫泉休息站活動筋骨。"
     },
     {
       time: "10:15", name: "美卡強 / 塔威信溫泉休息站", type: "spot", icon: "♨️", lat: 19.1235, lng: 99.4616,
       wheel: "ok", wheelText: "♿ 平坦好走",
-      guide: "清邁往清萊必經的中繼站，天然地熱溫泉可以免費泡腳，消除長途坐車的疲勞。",
-      must: "必玩：花約 20 泰銖買一籃溫泉蛋體驗現煮！",
+      guide: "清邁往清萊必經的中繼站，天然地熱溫泉可以免費泡腳，消除坐車疲勞。",
+      must: "必玩：買一籃溫泉蛋（約 20 泰銖）體驗現煮！",
       tip: "休息站有乾淨洗手間與咖啡攤。"
     },
     {
       time: "13:10", name: "ABONZO Yama Mitsu", type: "food", icon: "☕", lat: 19.8655, lng: 99.8322,
       wheel: "ok", wheelText: "♿ 戶外平台平緩",
       guide: "清萊超人氣日系山景咖啡廳，木造屋搭配滿山茶園與遼闊視野，像一秒飛到日本輕井澤。",
-      must: "必點：手沖泰北高山咖啡、烘焙甜點與簡餐。",
-      tip: "戶外景觀平台拍照極美，光線明亮！"
+      must: "必點：手沖泰北高山咖啡、烘焙甜點。",
+      tip: "戶外景觀平台拍照極美！"
     },
     {
       time: "14:40", name: "清萊觀音寺 (匯巴槓寺)", type: "spot", icon: "🛕", lat: 19.9498, lng: 99.8065,
       wheel: "ok", wheelText: "♿ 內有直達電梯",
-      guide: "25 層樓高的巨大白觀音是清萊地標，白色外觀融合蘭納與中式建築風格，內部莊嚴且視野極佳。",
-      must: "必看：搭乘電梯直達 25 樓俯瞰清萊山景！",
+      guide: "25 層樓高的巨大白觀音是清萊地標，白色外觀融合蘭納與中式建築風格，十分莊嚴。",
+      must: "必看：搭電梯直達 25 樓俯瞰清萊山景！",
       tip: "進入寺廟請穿著過膝褲裙與有袖上衣。"
     },
     {
       time: "16:00", name: "The Riverie by Katathani", type: "hotel", icon: "🏨", lat: 19.9142, lng: 99.8368,
       wheel: "ok", wheelText: "♿ 五星度假村",
-      guide: "坐落於清萊湄公河支流小島上的五星度假村，晚上別錯過住客免費參觀的花園「Enchanted Wonderland」燈光奇境。",
+      guide: "坐落於清萊湄公河支流小島上的五星度假村，晚上別錯過住客免費的花園「Enchanted Wonderland」燈光奇境。",
       must: "河景套房放空＋夜間花園點燈散步。",
       tip: "飯店提供夜市付費接駁（THB 60/人）。"
     },
     {
       time: "19:00", name: "Chakrapad 海南雞飯", type: "food", icon: "🍗", lat: 19.9058, lng: 99.8340,
       wheel: "ok", wheelText: "♿ 街邊平緩",
-      guide: "清萊在地人排隊老店，雞肉嫩滑、米飯吸滿雞油香氣，搭配清甜冬瓜湯非常順口。",
-      must: "必點：白斬雞＋炸雞雙拼飯、特製薑蓉辣醬。",
-      tip: "週一正常營業；醬料偏辣，小朋友可單吃原味。"
+      guide: "在地人排隊老店，雞肉嫩滑、米飯吸滿雞油香氣，搭配清甜冬瓜湯非常順口。",
+      must: "必點：白斬雞＋炸雞雙拼飯。",
+      tip: "週一正常營業；醬料偏辣，小朋友可吃原味。"
     },
     {
       time: "20:00", name: "清萊金色鐘樓 & 夜市", type: "spot", icon: "✨", lat: 19.9071, lng: 99.8309,
       wheel: "ok", wheelText: "♿ 平面好推",
-      guide: "由白廟設計師打造的華麗金色鐘樓，每逢整點（19:00/20:00/21:00）會搭配音樂與燈光變色。",
+      guide: "白廟設計師打造的華麗金色鐘樓，每逢整點會搭配音樂與燈光變色。",
       must: "必看：整點鐘樓燈光秀＋清萊夜市吃小陶鍋。",
-      tip: "清萊夜市人潮比清邁溫和，逛起來非常舒服。"
+      tip: "人潮比清邁溫和，逛起來非常舒服。"
     }
   ],
   4: [
@@ -442,49 +522,49 @@ const itinerary = {
     {
       time: "09:50", name: "金三角公園 & 湄公河遊船", type: "spot", icon: "🚤", lat: 20.3524, lng: 100.0825,
       wheel: "warn", wheelText: "⚠️ 碼頭有階梯",
-      guide: "一眼望盡泰國、緬甸、寮國三國交界！搭乘長尾遊船（約 55 分）感受昔日歷史轉折為今日的寧靜河岸。",
+      guide: "一眼望盡泰國、緬甸、寮國三國交界！搭乘長尾遊船（約 55 分）感受寧靜河岸。",
       must: "必拍：金三角牌坊地標與三國交界水域。",
-      tip: "船上陽光較強，建議戴帽子墨鏡；上下碼頭留意階梯。"
+      tip: "船上陽光較強記得遮陽；上下碼頭留意階梯。"
     },
     {
       time: "11:00", name: "鴉片博物館", type: "spot", icon: "🏛️", lat: 20.3596, lng: 100.0811,
       wheel: "ok", wheelText: "♿ 室內展館",
       guide: "深度認識泰北金三角的歷史變遷，以及泰國皇室如何成功推動經濟作物轉型。",
       must: "冷氣展廳慢慢逛（停留約 45 分鐘）。",
-      tip: "非常適合在太陽變大前躲進來吹冷氣學歷史。"
+      tip: "太陽變大前躲進來吹冷氣很剛好。"
     },
     {
       time: "12:00", name: "Sriwan Coffee & Restaurant", type: "food", icon: "🍽️", lat: 20.3532, lng: 100.0832,
       wheel: "ok", wheelText: "♿ 河景餐廳",
-      guide: "位於金三角湄公河畔的景觀餐廳，邊吃道地泰北風味午餐、邊吹風看遼闊河景。",
-      must: "必點：泰式炒河粉、冰涼泰式奶茶與清爽飲品。",
+      guide: "位於金三角湄公河畔的景觀餐廳，邊吃泰北風味午餐、邊吹風看遼闊河景。",
+      must: "必點：泰式炒河粉與冰涼泰式奶茶。",
       tip: "適合全家人在這補充水分與休息。"
     },
     {
       time: "14:30", name: "黑屋藝術博物館", type: "spot", icon: "🖤", lat: 19.9922, lng: 99.8606,
       wheel: "ok", wheelText: "♿ 園區平坦",
-      guide: "泰國國寶藝術家 Thawan Duchanee 耗時數十年打造的 40 多座黑色柚木建築群，展現強烈的原始生命力與生死哲學。",
-      must: "必看：主殿巨型蘭納木構與獨特藝術收藏。",
-      tip: "園區樹蔭多，建議噴點防蚊液；室內多需脫鞋參觀。"
+      guide: "藝術家 Thawan Duchanee 打造的 40 多座黑色柚木建築群，展現強烈的原始生命力。",
+      must: "必看：主殿巨型蘭納木構與藝術收藏。",
+      tip: "樹蔭多建議噴防蚊液；室內多需脫鞋。"
     },
     {
       time: "15:50", name: "清萊藍廟 (舞虎寺)", type: "spot", icon: "💙", lat: 19.9235, lng: 99.8419,
       wheel: "ok", wheelText: "♿ 平面好拍",
-      guide: "由白廟設計師的徒弟（Puttha Kabkaew）打造，鮮豔的寶藍色與金箔交織，主殿內的大白佛與藍光壁畫極具視覺震撼。",
-      must: "必吃：廟旁小攤的「藍色蝶豆花椰子冰淇淋」！",
+      guide: "鮮豔的寶藍色與金箔交織，主殿內的大白佛與藍光壁畫極具視覺震撼。",
+      must: "必吃：廟旁小攤「藍色蝶豆花椰子冰淇淋」！",
       tip: "進入大殿請脫鞋並穿著過膝褲裙。"
     },
     {
       time: "17:00", name: "Kahavadi Chiang Rai (Hilton)", type: "hotel", icon: "🏨", lat: 19.9239, lng: 99.8266,
-      wheel: "ok", wheelText: "♿ 有坡道/可借淋浴椅",
-      guide: "入住希爾頓旗下全新奢華度假村（#3524669370，已確認更新 5 大 1 小：Twin 2大 / Twin 2大1童 / King 1大，THB 20,463.32）。",
+      wheel: "ok", wheelText: "♿ 有坡道/淋浴椅",
+      guide: "入住希爾頓全新度假村（#3524669370，已確認 5 大 1 小：Twin 2大 / Twin 2大1童 / King 1大，THB 20,463.32）。",
       must: "3 間 Deluxe Pool Access 直通泳池房！",
-      tip: "無障礙坡道完善，若有需要可向櫃檯借用淋浴椅。"
+      tip: "無障礙坡道完善，可向櫃檯借用淋浴椅。"
     },
     {
       time: "18:15", name: "LA OLA CHIANG RAI", type: "food", icon: "🍝", lat: 19.9082, lng: 99.8318,
       wheel: "ok", wheelText: "♿ 室內舒適",
-      guide: "連續多天泰式料理後的小驚喜！在清萊市區享用精緻地中海與義式美食。",
+      guide: "在清萊市區享用精緻地中海與義式美食，換換口味！",
       must: "必點：窯烤披薩、義大利麵與海鮮料理。",
       tip: "氣氛輕鬆優雅，很適合全家舉杯慶祝。"
     }
@@ -493,36 +573,36 @@ const itinerary = {
     {
       time: "08:00", name: "Kahavadi Chiang Rai", type: "hotel", icon: "🏨", lat: 19.9239, lng: 99.8266,
       wheel: "ok", wheelText: "♿ 有坡道無障礙",
-      guide: "今日提早 30 分鐘（08:00）退房出發，避開返程清邁市區傍晚車潮，享受最充裕的茶園晨光！",
+      guide: "今日提早 30 分鐘（08:00）退房出發，避開返程清邁市區傍晚車潮！",
       must: "退房前確認 3 間房鑰匙與隨身物品。",
       tip: "往聖獅公園車程約 25 分鐘。"
     },
     {
       time: "08:25", name: "聖獅公園 (Singha Park)", type: "spot", icon: "🦁", lat: 19.8520, lng: 99.7445,
       wheel: "ok", wheelText: "♿ 遊園車友善",
-      guide: "泰北最大休閒農場，一望無際的翠綠茶園、波斯菊花海與大金獅雕像，隨手拍都像明信片！",
-      must: "必搭：園區遊園車（Tram）省力賞景，輪椅可折疊上車。",
-      tip: "完整停留 2 小時 20 分，拍完照買杯茶園冰淇淋。"
+      guide: "泰北最大休閒農場，翠綠茶園、波斯菊花海與大金獅雕像，隨手拍都像明信片！",
+      must: "必搭：園區遊園車（Tram），輪椅可折疊上車。",
+      tip: "完整停留 2 小時 20 分，拍完照買杯冰淇淋。"
     },
     {
       time: "12:55", name: "旺巴寶溫泉休息點", type: "spot", icon: "♨️", lat: 19.3490, lng: 99.5030,
       wheel: "ok", wheelText: "♿ 平坦休息站",
-      guide: "南下返回清邁途中的天然溫泉休息點，讓大家下車伸展、上洗手間。",
-      must: "可看看在地人煮溫泉蛋的有趣景象。",
+      guide: "南下返回清邁途中的天然溫泉休息點，下車伸展、上洗手間。",
+      must: "可看看在地人煮溫泉蛋的景象。",
       tip: "短暫停留約 25 分鐘。"
     },
     {
       time: "13:45", name: "Rock n' River 石河咖啡", type: "food", icon: "☕", lat: 18.9990, lng: 99.3220,
       wheel: "warn", wheelText: "⚠️ 木棧道有高低差",
-      guide: "藏在 118 號公路旁的森林系溪畔咖啡廳，流水聲與大樹遮蔭讓返程途中徹底充電。",
-      must: "必點：冰咖啡與泰北簡餐，坐在溪水旁拍照。",
-      tip: "沿溪木棧道微有高低差，帶長輩行走時請放慢腳步。"
+      guide: "藏在 118 號公路旁的森林系溪畔咖啡廳，流水聲與大樹遮蔭徹底充電。",
+      must: "必點：冰咖啡與泰北簡餐，溪水旁拍照。",
+      tip: "沿溪木棧道微有高低差，帶長輩請放慢腳步。"
     },
     {
       time: "16:20", name: "Rarin Villas 拉林別墅", type: "hotel", icon: "🏡", lat: 18.7985, lng: 99.0052,
       wheel: "ok", wheelText: "♿ 獨棟一樓平緩",
-      guide: "旅程最後一晚奢華獨棟三房泳池溫泉別墅（已預付 TWD 33,000）！享受專屬私人空間、迎賓甜點與迷你吧。",
-      must: "私人泳池與溫泉池，晚上超適合微醺聊天。",
+      guide: "最後一晚獨棟三房泳池溫泉別墅（已預付 TWD 33,000）！享受私人空間與迎賓甜點。",
+      must: "私人泳池與溫泉池，晚上微醺聊天超讚。",
       tip: "全館禁菸、禁帶榴蓮。"
     },
     {
@@ -530,7 +610,7 @@ const itinerary = {
       wheel: "ok", wheelText: "♿ 精緻餐廳",
       guide: "壓軸晚餐！以精緻現代手法呈現的泰式料理。結束後於 Rarin Villas 附近加油站加滿油還給司機。",
       must: "細細品嚐現代泰式擺盤與層次。",
-      tip: "若需更改最後解散地點，請務必提早通知司機重新部署加油站。"
+      tip: "若需更改最後解散地點，請提早通知司機。"
     }
   ],
   6: [
@@ -538,14 +618,14 @@ const itinerary = {
       time: "07:30", name: "Rarin Villas 拉林別墅", type: "hotel", icon: "🏡", lat: 18.7985, lng: 99.0052,
       wheel: "ok", wheelText: "♿ 獨棟無障礙",
       guide: "最後一天悠閒享用別墅精緻早餐、整理戰利品與行李，08:30 準時退房出發。",
-      must: "別忘了把戰利品收進託運行李，液體/保養品不要手提。",
-      tip: "已確認使用「清邁廢氏（CMJ）專車送機」前往機場！"
+      must: "液體與保養品記得收進託運行李。",
+      tip: "已確認使用「清邁廢氏（CMJ）專車送機」！"
     },
     {
       time: "09:00", name: "清邁國際機場 (CNX)", type: "transit", icon: "✈️", lat: 18.7668, lng: 98.9626,
       wheel: "ok", wheelText: "♿ 商務櫃檯優先",
-      guide: "辦理 VAT 退稅核章、華航商務櫃檯行李託運與登機手續，搭乘 CI852（11:25）返抵桃園機場 T1（15:55）。",
-      must: "提醒：桃園 T1 已預約好兩地接送車（哈佛 $900／龍江路 2 台休旅車 $1,400）。",
+      guide: "辦理 VAT 退稅核章、華航商務櫃檯託運與登機，搭乘 CI852（11:25）返抵桃園 T1（15:55）。",
+      must: "桃園 T1 已約好接送（哈佛 $900／龍江路 2 台休旅車 $1,400）。",
       tip: "祝全家旅途平安，滿載泰北回憶回家囉！🐻✨"
     }
   ]
@@ -564,11 +644,39 @@ let routeLine = null;
 let userPos = null;
 let currentDay = 1;
 let selectedStopIdx = null;
+let panelState = 'normal'; // 'normal', 'expanded', 'collapsed'
 
 function haversine(lat1, lon1, lat2, lon2) {
   const R = 6371, dLat = (lat2-lat1)*Math.PI/180, dLon = (lon2-lon1)*Math.PI/180;
   const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+}
+
+function togglePanelSize() {
+  const panel = document.getElementById('info-panel');
+  if (panelState === 'normal') {
+    panelState = 'expanded';
+    panel.className = 'panel expanded';
+  } else if (panelState === 'expanded') {
+    panelState = 'collapsed';
+    panel.className = 'panel collapsed';
+  } else {
+    panelState = 'normal';
+    panel.className = 'panel';
+  }
+  const btn = document.getElementById('panel-toggle-btn');
+  if (btn) btn.textContent = panelState === 'expanded' ? '收合' : (panelState === 'collapsed' ? '展開' : '放大');
+  setTimeout(() => map.invalidateSize(), 260);
+}
+
+function getPanelHeader() {
+  const label = panelState === 'expanded' ? '收合' : (panelState === 'collapsed' ? '展開' : '放大');
+  return `
+    <div class="panel-header-bar" onclick="togglePanelSize()">
+      <div class="panel-handle"></div>
+      <button class="toggle-size-btn" id="panel-toggle-btn" type="button">${label}</button>
+    </div>
+  `;
 }
 
 function renderDay(day) {
@@ -596,7 +704,6 @@ function renderDay(day) {
         <div class="popup-title">${i+1}. ${s.icon} ${s.name}</div>
         <div class="popup-time">⏰ ${s.time} ｜ ${s.wheelText}</div>
         <div class="popup-guide">${s.guide}</div>
-        <div class="popup-tag"><b>✨ ${s.must}</b><br>💡 ${s.tip}</div>
         <a class="popup-link" href="https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}" target="_blank">🧭 Google Maps 導航</a>
       `)
       .on('click', () => {
@@ -619,6 +726,10 @@ function focusStop(idx) {
   const s = stops[idx];
   if (!s) return;
   selectedStopIdx = idx;
+  if (panelState === 'collapsed') {
+    panelState = 'normal';
+    document.getElementById('info-panel').className = 'panel';
+  }
   map.flyTo([s.lat, s.lng], 15, { duration: 0.6 });
   updatePanel(true);
 }
@@ -627,64 +738,85 @@ async function updatePanel(keepSelection) {
   const stops = itinerary[currentDay] || [];
   const panel = document.getElementById('info-panel');
 
+  // 若已選取某個景點，優先顯示其完整導遊解說卡片
   if (keepSelection && selectedStopIdx !== null && stops[selectedStopIdx]) {
     const s = stops[selectedStopIdx];
-    const distBadge = userPos ? `${haversine(userPos.lat, userPos.lng, s.lat, s.lng).toFixed(1)} km` : s.time;
-    const listHtml = stops.map((item, idx) => `
-      <div class="nearby-item ${idx === selectedStopIdx ? 'selected' : ''}" onclick="focusStop(${idx})">
-        <span><b>${idx+1}.</b> ${item.icon} ${item.name} <small style="color:#8c6d5c;">(${item.time})</small></span>
-        <span class="dist-pill">${userPos ? haversine(userPos.lat, userPos.lng, item.lat, item.lng).toFixed(1) + ' km' : '導覽'}</span>
-      </div>
-    `).join('');
-
     const wClass = s.wheel === 'ok' ? 'wheel-ok' : 'wheel-warn';
+    const distLine = userPos ? `距離目前位置約 <b>${haversine(userPos.lat, userPos.lng, s.lat, s.lng).toFixed(1)} km</b>` : `預定時間：<b>${s.time}</b>`;
+
+    const listHtml = stops.map((item, idx) => {
+      const distTxt = userPos ? `${haversine(userPos.lat, userPos.lng, item.lat, item.lng).toFixed(1)} km` : '導覽';
+      return `
+        <div class="nearby-item ${idx === selectedStopIdx ? 'selected' : ''}" onclick="focusStop(${idx})">
+          <div class="item-left">
+            <div class="item-icon">${item.icon}</div>
+            <div class="item-info">
+              <div class="item-name">${idx+1}. ${item.name}</div>
+              <div class="item-sub">${item.time} · ${item.wheelText}</div>
+            </div>
+          </div>
+          <span class="dist-pill">${distTxt}</span>
+        </div>
+      `;
+    }).join('');
+
     panel.innerHTML = `
-      <div class="panel-handle"></div>
+      ${getPanelHeader()}
       <div class="next-card">
-        <div>
-          <span class="badge">🎙️ 導遊解說 (${s.time})</span>
+        <div class="badge-row">
+          <span class="badge time">⏰ ${s.time}</span>
           <span class="badge ${wClass}">${s.wheelText}</span>
         </div>
         <div class="next-title">${s.icon} ${s.name}</div>
+        <div class="meta-line">${distLine}</div>
         <div class="guide-box">
-          <div>${s.guide}</div>
-          <div><b>✨ 亮點／必點：</b>${s.must}</div>
-          <div><b>💡 貼心提醒：</b>${s.tip}</div>
+          <p>${s.guide}</p>
+          <p><b>✨ 亮點／必點：</b>${s.must}</p>
+          <p><b>💡 貼心提醒：</b>${s.tip}</p>
         </div>
         <div class="btn-row">
-          <a class="nav-btn" href="https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}" target="_blank">🧭 Google Maps 導航</a>
-          <a class="nav-btn secondary" href="javascript:void(0)" onclick="map.flyTo([${s.lat}, ${s.lng}], 16)">🔍 放大看地圖</a>
+          <a class="nav-btn" href="https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}" target="_blank">🧭 導航前往</a>
+          <a class="nav-btn secondary" href="javascript:void(0)" onclick="map.flyTo([${s.lat}, ${s.lng}], 16)">🔍 放大地圖</a>
         </div>
       </div>
+      <div class="section-label">📋 Day ${currentDay} 全部行程 (${stops.length} 站)</div>
       <div class="nearby-list">${listHtml}</div>
     `;
+    panel.scrollTop = 0;
     return;
   }
 
+  // 尚未定位
   if (!userPos) {
-    const first = stops[0];
-    const wClass = first.wheel === 'ok' ? 'wheel-ok' : 'wheel-warn';
     const listHtml = stops.map((s, i) => `
       <div class="nearby-item" onclick="focusStop(${i})">
-        <span><b>${i+1}.</b> ${s.icon} ${s.name} <small style="color:#8c6d5c;">(${s.time})</small></span>
+        <div class="item-left">
+          <div class="item-icon">${s.icon}</div>
+          <div class="item-info">
+            <div class="item-name">${i+1}. ${s.name}</div>
+            <div class="item-sub">${s.time} · ${s.wheelText}</div>
+          </div>
+        </div>
         <span class="dist-pill">導覽</span>
       </div>
     `).join('');
+
     panel.innerHTML = `
-      <div class="panel-handle"></div>
+      ${getPanelHeader()}
       <div class="next-card">
-        <div>
+        <div class="badge-row">
           <span class="badge">🐾 Day ${currentDay} · ${stops.length} 站</span>
-          <span class="badge ${wClass}">${first.wheelText}</span>
         </div>
-        <div class="next-title">點下方任一景點看「專業導遊解說」</div>
-        <div class="meta">或點右上角「📍 定位我」開啟 GPS，自動計算您到最近／下一站的距離與預估開車時間！</div>
+        <div class="next-title">點下方景點看「專業導遊解說」</div>
+        <div class="meta-line">也可以點右上角「📍 定位我」，自動幫您計算距離與預估車程時間喔！</div>
       </div>
+      <div class="section-label">📋 今日停靠清單</div>
       <div class="nearby-list">${listHtml}</div>
     `;
     return;
   }
 
+  // 已開啟定位
   const indexed = stops.map((s, idx) => ({ ...s, idx, dist: haversine(userPos.lat, userPos.lng, s.lat, s.lng) }))
                        .sort((a, b) => a.dist - b.dist);
   const nearest = indexed[0];
@@ -692,7 +824,13 @@ async function updatePanel(keepSelection) {
 
   const listHtml = indexed.map(s => `
     <div class="nearby-item" onclick="focusStop(${s.idx})">
-      <span>${s.icon} ${s.name} <small style="color:#8c6d5c;">(${s.time})</small></span>
+      <div class="item-left">
+        <div class="item-icon">${s.icon}</div>
+        <div class="item-info">
+          <div class="item-name">${s.name}</div>
+          <div class="item-sub">${s.time} · ${s.wheelText}</div>
+        </div>
+      </div>
       <span class="dist-pill">${s.dist.toFixed(1)} km</span>
     </div>
   `).join('');
@@ -706,31 +844,33 @@ async function updatePanel(keepSelection) {
       const route = data.routes[0];
       const km = (route.distance / 1000).toFixed(1);
       const mins = Math.round(route.duration / 60);
-      routeInfo = `道路距離約 <b>${km} km</b> ｜ 預估車程約 <b>${mins} 分鐘</b>`;
+      routeInfo = `道路約 <b>${km} km</b> ｜ 車程約 <b>${mins} 分鐘</b>`;
       if (routeLine) map.removeLayer(routeLine);
       routeLine = L.geoJSON(route.geometry, { color: '#5c4033', weight: 4, opacity: 0.7 }).addTo(map);
     }
   } catch (e) {}
 
   panel.innerHTML = `
-    <div class="panel-handle"></div>
+    ${getPanelHeader()}
     <div class="next-card">
-      <div>
-        <span class="badge">🎀 最近／下一站 (${nearest.time})</span>
+      <div class="badge-row">
+        <span class="badge">🎀 最近／下一站</span>
+        <span class="badge time">⏰ ${nearest.time}</span>
         <span class="badge ${wClass}">${nearest.wheelText}</span>
       </div>
       <div class="next-title">${nearest.icon} ${nearest.name}</div>
-      <div class="meta">${routeInfo}</div>
+      <div class="meta-line">${routeInfo}</div>
       <div class="guide-box">
-        <div>${nearest.guide}</div>
-        <div><b>✨ 亮點／必點：</b>${nearest.must}</div>
-        <div><b>💡 貼心提醒：</b>${nearest.tip}</div>
+        <p>${nearest.guide}</p>
+        <p><b>✨ 亮點／必點：</b>${nearest.must}</p>
+        <p><b>💡 貼心提醒：</b>${nearest.tip}</p>
       </div>
       <div class="btn-row">
-        <a class="nav-btn" href="https://www.google.com/maps/dir/?api=1&destination=${nearest.lat},${nearest.lng}" target="_blank">🧭 Google Maps 導航</a>
+        <a class="nav-btn" href="https://www.google.com/maps/dir/?api=1&destination=${nearest.lat},${nearest.lng}" target="_blank">🧭 導航前往</a>
         <a class="nav-btn secondary" href="javascript:void(0)" onclick="focusStop(${nearest.idx})">🎯 鎖定位置</a>
       </div>
     </div>
+    <div class="section-label">📍 依距離排序（由近到遠）</div>
     <div class="nearby-list">${listHtml}</div>
   `;
 }
@@ -744,9 +884,9 @@ function locateUser() {
     } else {
       const uIcon = L.divIcon({
         className: '',
-        html: `<div style="width:22px;height:22px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 3px #5c4033;"></div>`,
-        iconSize: [22, 22],
-        iconAnchor: [11, 11]
+        html: `<div style="width:20px;height:20px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 3px #5c4033;"></div>`,
+        iconSize: [20, 20],
+        iconAnchor: [10, 10]
       });
       userMarker = L.marker([userPos.lat, userPos.lng], { icon: uIcon }).addTo(map).bindPopup('<b>📍 我在這裡！</b>');
     }
