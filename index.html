@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>2027 清邁・清萊 散步導覽地圖（吉伊卡哇滿滿療癒版 v8）</title>
+<title>2027 清邁・清萊 散步導覽地圖（吉伊卡哇官方圖檔版 v10）</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -64,7 +64,11 @@
     box-shadow: 1.5px 1.5px 0 var(--cocoa); margin-right: -8px; position: relative;
   }
   .char-badge:last-child { margin-right: 0; }
-  .char-badge svg { width: 24px; height: 24px; display: block; }
+  
+  .char-badge img { width: 100%; height: 100%; object-fit: contain; border-radius: 50%; display: block; padding: 1px; }
+  .cheer-avatar img { width: 100%; height: 100%; object-fit: contain; border-radius: 50%; display: block; padding: 2px; }
+  .map-sticker img { width: 20px; height: 20px; object-fit: contain; display: block; }
+
   .title-text-box { margin-left: 6px; }
   .title-text { font-weight: 700; font-size: 15px; line-height: 1.2; text-shadow: 1px 1px 0 #fff; }
   .title-sub { font-size: 10.5px; color: var(--cocoa-light); font-weight: 700; }
@@ -254,18 +258,18 @@
   <div class="title-wrap">
     <div class="trio-badges" aria-hidden="true">
       <div class="char-badge" title="吉伊">
-        <svg viewBox="0 0 64 64"><circle cx="18" cy="18" r="9" fill="#fff" stroke="#5c4033" stroke-width="3.5"/><circle cx="46" cy="18" r="9" fill="#fff" stroke="#5c4033" stroke-width="3.5"/><ellipse cx="32" cy="36" rx="23" ry="20" fill="#fff" stroke="#5c4033" stroke-width="3.5"/><circle cx="23" cy="34" r="3" fill="#5c4033"/><circle cx="41" cy="34" r="3" fill="#5c4033"/><ellipse cx="17" cy="40" rx="5" ry="3" fill="#ffb7c5"/><ellipse cx="47" cy="40" rx="5" ry="3" fill="#ffb7c5"/><path d="M28 40 Q30 43 32 40 Q34 43 36 40" fill="none" stroke="#5c4033" stroke-width="2.5" stroke-linecap="round"/></svg>
+        <img src="./chiikawa.png" alt="吉伊">
       </div>
       <div class="char-badge" style="background:#e6f4ff;" title="小八">
-        <svg viewBox="0 0 64 64"><path d="M14 26 L16 10 L28 20 Z" fill="#a2d2ff" stroke="#5c4033" stroke-width="3.5" stroke-linejoin="round"/><path d="M50 26 L48 10 L36 20 Z" fill="#a2d2ff" stroke="#5c4033" stroke-width="3.5" stroke-linejoin="round"/><ellipse cx="32" cy="37" rx="22" ry="19" fill="#fff" stroke="#5c4033" stroke-width="3.5"/><path d="M13 28 Q32 16 51 28 L49 23 Q32 12 15 23 Z" fill="#a2d2ff"/><circle cx="23" cy="35" r="3" fill="#5c4033"/><circle cx="41" cy="35" r="3" fill="#5c4033"/><ellipse cx="17" cy="41" rx="4.5" ry="2.8" fill="#ffb7c5"/><ellipse cx="47" cy="41" rx="4.5" ry="2.8" fill="#ffb7c5"/><path d="M28 41 Q32 45 36 41" fill="none" stroke="#5c4033" stroke-width="2.5" stroke-linecap="round"/></svg>
+        <img src="./hachiware.png" alt="小八">
       </div>
       <div class="char-badge" style="background:#fff9d6;" title="烏薩奇">
-        <svg viewBox="0 0 64 64"><ellipse cx="22" cy="14" rx="5.5" ry="12" fill="#fff1a8" stroke="#5c4033" stroke-width="3.2"/><ellipse cx="42" cy="14" rx="5.5" ry="12" fill="#fff1a8" stroke="#5c4033" stroke-width="3.2"/><ellipse cx="32" cy="38" rx="21" ry="18" fill="#fff1a8" stroke="#5c4033" stroke-width="3.5"/><circle cx="23" cy="36" r="3" fill="#5c4033"/><circle cx="41" cy="36" r="3" fill="#5c4033"/><ellipse cx="17" cy="42" rx="4.5" ry="2.8" fill="#ffb7c5"/><ellipse cx="47" cy="42" rx="4.5" ry="2.8" fill="#ffb7c5"/><path d="M28 42 Q32 40 36 42" fill="none" stroke="#5c4033" stroke-width="2.5" stroke-linecap="round"/></svg>
+        <img src="./usagi.png" alt="烏薩奇">
       </div>
     </div>
     <div class="title-text-box">
       <div class="title-text">清邁・清萊散步地圖</div>
-      <div class="title-sub">2027/01/23–28 · 吉伊卡哇 v8 (含米其林/按摩/市集購物)</div>
+      <div class="title-sub">2027/01/23–28 · 吉伊卡哇 v10 (PNG圖檔/米其林/按摩/市集)</div>
     </div>
   </div>
   <button class="loc-btn" onclick="locateUser()">📍 定位我</button>
@@ -290,7 +294,7 @@
 <div class="map-wrap">
   <div id="map"></div>
   <div class="map-sticker">
-    <svg viewBox="0 0 64 64"><circle cx="18" cy="18" r="9" fill="#fff" stroke="#5c4033" stroke-width="4"/><circle cx="46" cy="18" r="9" fill="#fff" stroke="#5c4033" stroke-width="4"/><ellipse cx="32" cy="36" rx="23" ry="20" fill="#fff" stroke="#5c4033" stroke-width="4"/><circle cx="23" cy="34" r="3" fill="#5c4033"/><circle cx="41" cy="34" r="3" fill="#5c4033"/><ellipse cx="17" cy="40" rx="5" ry="3" fill="#ffb7c5"/><ellipse cx="47" cy="40" rx="5" ry="3" fill="#ffb7c5"/></svg>
+    <img src="./chiikawa.png" alt="吉伊">
     <span id="sticker-text">わぁ〜！出發泰北！</span>
   </div>
 </div>
@@ -299,9 +303,9 @@
 
 <script>
 const charSvgs = {
-  chiikawa: `<svg viewBox="0 0 64 64"><circle cx="18" cy="18" r="9" fill="#fff" stroke="#5c4033" stroke-width="3.5"/><circle cx="46" cy="18" r="9" fill="#fff" stroke="#5c4033" stroke-width="3.5"/><ellipse cx="32" cy="36" rx="23" ry="20" fill="#fff" stroke="#5c4033" stroke-width="3.5"/><circle cx="23" cy="34" r="3" fill="#5c4033"/><circle cx="41" cy="34" r="3" fill="#5c4033"/><ellipse cx="17" cy="40" rx="5" ry="3" fill="#ffb7c5"/><ellipse cx="47" cy="40" rx="5" ry="3" fill="#ffb7c5"/><path d="M28 40 Q30 43 32 40 Q34 43 36 40" fill="none" stroke="#5c4033" stroke-width="2.5" stroke-linecap="round"/></svg>`,
-  hachiware: `<svg viewBox="0 0 64 64"><path d="M14 26 L16 10 L28 20 Z" fill="#a2d2ff" stroke="#5c4033" stroke-width="3.5" stroke-linejoin="round"/><path d="M50 26 L48 10 L36 20 Z" fill="#a2d2ff" stroke="#5c4033" stroke-width="3.5" stroke-linejoin="round"/><ellipse cx="32" cy="37" rx="22" ry="19" fill="#fff" stroke="#5c4033" stroke-width="3.5"/><path d="M13 28 Q32 16 51 28 L49 23 Q32 12 15 23 Z" fill="#a2d2ff"/><circle cx="23" cy="35" r="3" fill="#5c4033"/><circle cx="41" cy="35" r="3" fill="#5c4033"/><ellipse cx="17" cy="41" rx="4.5" ry="2.8" fill="#ffb7c5"/><ellipse cx="47" cy="41" rx="4.5" ry="2.8" fill="#ffb7c5"/><path d="M28 41 Q32 45 36 41" fill="none" stroke="#5c4033" stroke-width="2.5" stroke-linecap="round"/></svg>`,
-  usagi: `<svg viewBox="0 0 64 64"><ellipse cx="22" cy="14" rx="5.5" ry="12" fill="#fff1a8" stroke="#5c4033" stroke-width="3.2"/><ellipse cx="42" cy="14" rx="5.5" ry="12" fill="#fff1a8" stroke="#5c4033" stroke-width="3.2"/><ellipse cx="32" cy="38" rx="21" ry="18" fill="#fff1a8" stroke="#5c4033" stroke-width="3.5"/><circle cx="23" cy="36" r="3" fill="#5c4033"/><circle cx="41" cy="36" r="3" fill="#5c4033"/><ellipse cx="17" cy="42" rx="4.5" ry="2.8" fill="#ffb7c5"/><ellipse cx="47" cy="42" rx="4.5" ry="2.8" fill="#ffb7c5"/><path d="M28 42 Q32 40 36 42" fill="none" stroke="#5c4033" stroke-width="2.5" stroke-linecap="round"/></svg>`
+  chiikawa: `<img src="./chiikawa.png" alt="吉伊">`,
+  hachiware: `<img src="./hachiware.png" alt="小八">`,
+  usagi: `<img src="./usagi.png" alt="烏薩奇">`
 };
 
 const dayCheers = {
