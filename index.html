@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>2027 清邁・清萊 散步導覽地圖（吉伊卡哇滿滿療癒版 v7）</title>
+<title>2027 清邁・清萊 散步導覽地圖（吉伊卡哇滿滿療癒版 v8）</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -265,7 +265,7 @@
     </div>
     <div class="title-text-box">
       <div class="title-text">清邁・清萊散步地圖</div>
-      <div class="title-sub">2027/01/23–28 · 吉伊卡哇 v7 (含米其林/按摩/市集)</div>
+      <div class="title-sub">2027/01/23–28 · 吉伊卡哇 v8 (含米其林/按摩/市集購物)</div>
     </div>
   </div>
   <button class="loc-btn" onclick="locateUser()">📍 定位我</button>
@@ -283,7 +283,7 @@
   <div class="special-tabs">
     <button class="day-btn michelin-tab" onclick="renderDay('michelin')">🌟 米其林/美食</button>
     <button class="day-btn spa-tab" onclick="renderDay('spa')">💆 高評按摩SPA</button>
-    <button class="day-btn market-tab" onclick="renderDay('market')">🏮 夜市/市集</button>
+    <button class="day-btn market-tab" onclick="renderDay('market')">🏮 市集/購物</button>
   </div>
 </div>
 
@@ -313,7 +313,7 @@ const dayCheers = {
   6: { char: 'hachiware', bg: '#e6f4ff', sticker: '下次再一起來玩！', text: '小八：滿載回憶回家囉～廢氏專車 08:30 準時送大家去機場！' },
   'michelin': { char: 'chiikawa', bg: '#ffe5e5', sticker: 'もぐもぐ！清邁&清萊美食！', text: '吉伊：同時收錄了清邁米其林餐廳與清萊必吃河景/在地美食！點清單就能看導覽囉！' },
   'spa': { char: 'hachiware', bg: '#f3e8ff', sticker: '放鬆按摩超療癒！', text: '小八：走累了就來按一下吧！這邊幫大家整理了清邁與清萊評價最高的按摩店喔！' },
-  'market': { char: 'usagi', bg: '#fff2e0', sticker: 'ウラ！逛夜市買伴手禮！', text: '烏薩奇：ヤハ！已幫大家對好每天飯店附近「有營業」的市集跟夜市，照著逛不撲空！' }
+  'market': { char: 'usagi', bg: '#fff2e0', sticker: 'ウラ！逛夜市&購物中心！', text: '烏薩奇：ヤハ！已整理每天飯店附近「有營業」的夜市、市集跟吹冷氣好逛的購物中心！' }
 };
 
 const itinerary = {
@@ -564,7 +564,44 @@ const itinerary = {
       guide: "離 Rarin Villas 超近的清邁百年大市場！想買最便宜的芒果乾、泰北香腸、腰果與草藥包來這裡準沒錯。",
       must: "阿媽牌芒果乾、泰北炸豬皮、蝦餅與蜂蜜。",
       tip: "白天營業至傍晚約 17:00，建議抵達 Rarin Villas 前先順路採買。"
-    }
+    },
+    // 清邁購物中心（吹冷氣好逛・輪椅友善）
+    {
+      time: "每日 10:00–21:30", name: "MAYA 生活購物中心 (MAYA Lifestyle)", region: "清邁購物", type: "market", icon: "🏬", lat: 18.8024, lng: 98.9675,
+      wheel: "ok", wheelText: "♿ 電梯無障礙", badgeLabel: "清邁｜寧曼區地標",
+      guide: "位於寧曼商圈入口的現代化購物中心，有冷氣、手扶梯與無障礙電梯。B1 有美食街、伴手禮超市（Rimping）與泰式小吃。",
+      must: "手標泰奶、Naraya 曼谷包、頂樓景觀露台、B1 超市。",
+      tip: "對面就是 One Nimman 文創廣場，可安排一起散步逛街。"
+    },
+    {
+      time: "每日 10:00–21:00", name: "One Nimman (尼曼一號文創商場)", region: "清邁購物", type: "market", icon: "🏛️", lat: 18.8001, lng: 98.9681,
+      wheel: "ok", wheelText: "♿ 歐風廣場平緩", badgeLabel: "清邁｜質感文創",
+      guide: "紅磚歐式拱廊設計的半戶外文創商場，聚集泰國設計師選物店、香氛品牌與質感咖啡廳，非常好拍！",
+      must: "泰國香氛（HARNN / Karmakamet）、文創伴手禮、手作市集。",
+      tip: "傍晚點燈後氣氛極美，且動線平坦好推輪椅。"
+    },
+    {
+      time: "每日 10:30–21:30", name: "Central Chiangmai (尚泰百貨 Central Festival)", region: "清邁購物", type: "market", icon: "🛍️", lat: 18.8067, lng: 99.0185,
+      wheel: "ok", wheelText: "♿ 大型百貨友善", badgeLabel: "清邁｜最大百貨",
+      guide: "清邁規模最大的綜合購物中心，品牌最齊全（Uniqlo、H&M、Zara、藥妝與大型 Tops 超市），適合一次補齊所有戰利品。",
+      must: "地下層泰北伴手禮與美食街、藥妝店、各國連鎖餐廳。",
+      tip: "從 Rarin Villas 或萬豪過去車程約 15–20 分鐘。"
+    },
+    {
+      time: "每日 10:30–21:00", name: "Central Chiangmai Airport (機場尚泰百貨)", region: "清邁購物", type: "market", icon: "✈️", lat: 18.7689, lng: 98.9756,
+      wheel: "ok", wheelText: "♿ 大型百貨友善", badgeLabel: "清邁｜機場旁5分",
+      guide: "距離清邁國際機場（CNX）車程僅約 5 分鐘，是回台前最後採買或躲太陽吹冷氣的好去處。",
+      must: "B1 泰北美食街（Kad Luang 風格）、大型超市與伴手禮區。",
+      tip: "Day 1 抵達或 Day 6 去機場前若有空檔可順路安排。"
+    },
+    // 清萊購物中心（吹冷氣好逛・輪椅友善）
+    {
+      time: "每日 10:00–21:00", name: "Central Chiangrai (清萊尚泰百貨)", region: "清萊購物", type: "market", icon: "🏬", lat: 19.8856, lng: 99.8325,
+      wheel: "ok", wheelText: "♿ 大型百貨友善", badgeLabel: "清萊｜最大商場",
+      guide: "清萊規模最大、最現代化的購物中心！從 The Riverie 或 Kahavadi 開車約 10–15 分鐘，內部冷氣舒適、洗手間乾淨。",
+      must: "Tops 超市採買泰北茶葉/果乾、美食街、星巴克與藥妝。",
+      tip: "若清萊白天太熱或長輩想休息，這裡是最舒服的室内備案。"
+    },
   ]
 };
 
@@ -653,14 +690,14 @@ async function updatePanel(keepSelection) {
     const mainBadge = isMichelin ? `<span class="badge michelin-badge">🌟 ${s.badgeLabel || '推薦美食'}</span>` : (isSpa ? `<span class="badge spa-badge">💆 ${s.badgeLabel || '高評價'}</span>` : (isMarket ? `<span class="badge market-badge">🏮 ${s.badgeLabel || '營業中'}</span>` : `<span class="badge time">⏰ ${s.time}</span>`));
 
     const listHtml = stops.map((item, idx) => `<div class="nearby-item ${idx === selectedStopIdx ? 'selected' : ''}" onclick="focusStop(${idx})"><div class="item-left"><div class="item-icon">${item.icon}</div><div class="item-info"><div class="item-name">${idx+1}. ${item.name}</div><div class="item-sub">${item.time} · ${item.wheelText}</div></div></div><span class="dist-pill ${pillExtraClass}">${userPos ? haversine(userPos.lat, userPos.lng, item.lat, item.lng).toFixed(1) + ' km' : (item.region || '導覽')}</span></div>`).join('');
-    panel.innerHTML = `${getPanelHeader()}${getCheerBanner(currentDay)}<div class="next-card ${cardExtraClass}"><div class="badge-row">${mainBadge}<span class="badge ${wClass}">${s.wheelText}</span></div><div class="next-title">${s.icon} ${s.name}</div><div class="meta-line">${distLine}</div><div class="guide-box"><p>${s.guide}</p><p><b>✨ 亮點／必點：</b>${s.must}</p><p><b>💡 貼心提醒：</b>${s.tip}</p></div><div class="btn-row"><a class="nav-btn" href="https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}" target="_blank">🧭 導航前往</a><a class="nav-btn secondary" href="javascript:void(0)" onclick="map.flyTo([${s.lat}, ${s.lng}], 16)">🔍 放大地圖</a></div></div><div class="section-label">${isMichelin ? '🌟 清邁&amp;清萊推薦美食清單' : (isSpa ? '💆 清邁&amp;清萊高評價按摩清單' : (isMarket ? '🏮 當日住宿附近營業夜市/市集' : `📋 Day ${currentDay} 全部行程`))} (${stops.length} 處)</div><div class="nearby-list">${listHtml}</div>`;
+    panel.innerHTML = `${getPanelHeader()}${getCheerBanner(currentDay)}<div class="next-card ${cardExtraClass}"><div class="badge-row">${mainBadge}<span class="badge ${wClass}">${s.wheelText}</span></div><div class="next-title">${s.icon} ${s.name}</div><div class="meta-line">${distLine}</div><div class="guide-box"><p>${s.guide}</p><p><b>✨ 亮點／必點：</b>${s.must}</p><p><b>💡 貼心提醒：</b>${s.tip}</p></div><div class="btn-row"><a class="nav-btn" href="https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}" target="_blank">🧭 導航前往</a><a class="nav-btn secondary" href="javascript:void(0)" onclick="map.flyTo([${s.lat}, ${s.lng}], 16)">🔍 放大地圖</a></div></div><div class="section-label">${isMichelin ? '🌟 清邁&amp;清萊推薦美食清單' : (isSpa ? '💆 清邁&amp;清萊高評價按摩清單' : (isMarket ? '🏮 夜市/市集/購物中心' : `📋 Day ${currentDay} 全部行程`))} (${stops.length} 處)</div><div class="nearby-list">${listHtml}</div>`;
     panel.scrollTop = 0; return;
   }
 
   if (!userPos) {
-    const titleStr = isMichelin ? '點下方餐廳看「美食亮點與必點」' : (isSpa ? '點下方店家看「按摩推薦細節」' : (isMarket ? '點下方看「當日住宿旁營業夜市」' : '點下方景點看「專業導遊解說」'));
+    const titleStr = isMichelin ? '點下方餐廳看「美食亮點與必點」' : (isSpa ? '點下方店家看「按摩推薦細節」' : (isMarket ? '點下方看「夜市、市集與購物中心」' : '點下方景點看「專業導遊解說」'));
     const listHtml = stops.map((s, i) => `<div class="nearby-item" onclick="focusStop(${i})"><div class="item-left"><div class="item-icon">${s.icon}</div><div class="item-info"><div class="item-name">${i+1}. ${s.name}</div><div class="item-sub">${s.time} · ${s.wheelText}</div></div></div><span class="dist-pill ${pillExtraClass}">${s.region || '導覽'}</span></div>`).join('');
-    panel.innerHTML = `${getPanelHeader()}${getCheerBanner(currentDay)}<div class="next-card ${cardExtraClass}"><div class="badge-row"><span class="badge ${isMichelin ? 'michelin-badge' : (isSpa ? 'spa-badge' : (isMarket ? 'market-badge' : ''))}">${isMichelin ? '🌟 清邁&amp;清萊美食特輯' : (isSpa ? '💆 清邁&amp;清萊按摩特輯' : (isMarket ? '🏮 住宿附近夜市/市集' : `🐾 Day ${currentDay}`))} · ${stops.length} 處</span></div><div class="next-title">${titleStr}</div><div class="meta-line">點右上角「📍 定位我」可自動找出離您最近的一家！</div></div><div class="section-label">${isMichelin ? '🌟 清邁 (7間) ＋ 清萊 (5間)' : (isSpa ? '💆 清邁 (4間) ＋ 清萊 (3間)' : (isMarket ? '🏮 已依 Day 1–Day 5 住宿與星期篩選營業場次' : '📋 今日停靠清單'))}</div><div class="nearby-list">${listHtml}</div>`;
+    panel.innerHTML = `${getPanelHeader()}${getCheerBanner(currentDay)}<div class="next-card ${cardExtraClass}"><div class="badge-row"><span class="badge ${isMichelin ? 'michelin-badge' : (isSpa ? 'spa-badge' : (isMarket ? 'market-badge' : ''))}">${isMichelin ? '🌟 清邁&amp;清萊美食特輯' : (isSpa ? '💆 清邁&amp;清萊按摩特輯' : (isMarket ? '🏮 夜市/市集/購物中心' : `🐾 Day ${currentDay}`))} · ${stops.length} 處</span></div><div class="next-title">${titleStr}</div><div class="meta-line">點右上角「📍 定位我」可自動找出離您最近的一家！</div></div><div class="section-label">${isMichelin ? '🌟 清邁 (7間) ＋ 清萊 (5間)' : (isSpa ? '💆 清邁 (4間) ＋ 清萊 (3間)' : (isMarket ? '🏮 含 Day 1–5 營業夜市市集 ＋ 清邁/清萊購物中心' : '📋 今日停靠清單'))}</div><div class="nearby-list">${listHtml}</div>`;
     return;
   }
 
