@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>2027 清邁・清萊 散步導覽地圖（吉伊卡哇滿滿療癒版 v5）</title>
+<title>2027 清邁・清萊 散步導覽地圖（吉伊卡哇滿滿療癒版 v7）</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -27,6 +27,8 @@
     --michelin-bg: #ffe5e5;
     --spa-purple: #7b2cbf;
     --spa-bg: #f3e8ff;
+    --market-orange: #e07a1a;
+    --market-bg: #fff2e0;
   }
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -73,25 +75,41 @@
   }
   .loc-btn:active { transform: translate(1.5px, 1.5px); box-shadow: none; }
 
+  /* 雙排設計：第一排為 Day 1~6，第二排固定顯示米其林與按摩特輯，免滑動就能一眼看到 */
+  .tabs-container {
+    background: var(--cream);
+    border-bottom: 2.5px dashed #e6d5c3;
+    padding: 7px 10px 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex-shrink: 0;
+  }
   .days {
-    display: flex; gap: 6px; overflow-x: auto; padding: 8px 10px;
-    background: var(--cream); border-bottom: 2.5px dashed #e6d5c3;
-    -webkit-overflow-scrolling: touch; scrollbar-width: none; flex-shrink: 0;
+    display: flex; gap: 6px; overflow-x: auto;
+    -webkit-overflow-scrolling: touch; scrollbar-width: none;
   }
   .days::-webkit-scrollbar { display: none; }
+  .special-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 6px;
+  }
   .day-btn {
     border: 2.2px solid var(--cocoa); background: #fff; color: var(--cocoa);
     border-radius: 18px; padding: 5px 11px; font-size: 12px; font-weight: 700;
     white-space: nowrap; cursor: pointer; box-shadow: 2px 2px 0 rgba(92, 64, 51, 0.2);
-    font-family: inherit; display: inline-flex; align-items: center; gap: 4px;
+    font-family: inherit; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
   }
   .day-btn.active { background: var(--blue); box-shadow: 2px 2px 0 var(--cocoa); transform: translateY(-1px); }
   .day-btn.michelin-tab { border-color: var(--michelin-red); color: var(--michelin-red); background: #fff5f5; }
   .day-btn.michelin-tab.active { background: var(--michelin-red); color: #fff; box-shadow: 2px 2px 0 var(--cocoa); }
   .day-btn.spa-tab { border-color: var(--spa-purple); color: var(--spa-purple); background: #faf5ff; }
   .day-btn.spa-tab.active { background: var(--spa-purple); color: #fff; box-shadow: 2px 2px 0 var(--cocoa); }
+  .day-btn.market-tab { border-color: var(--market-orange); color: var(--market-orange); background: #fff9f0; }
+  .day-btn.market-tab.active { background: var(--market-orange); color: #fff; box-shadow: 2px 2px 0 var(--cocoa); }
 
-  .map-wrap { flex: 1; position: relative; width: 100%; min-height: 220px; }
+  .map-wrap { flex: 1; position: relative; width: 100%; min-height: 200px; }
   #map { width: 100%; height: 100%; z-index: 1; }
   .leaflet-tile-pane { filter: saturate(0.82) brightness(1.03) sepia(0.08); }
   .map-sticker {
@@ -115,6 +133,7 @@
   .kawaii-pin.transit { background: var(--mint-soft); }
   .kawaii-pin.michelin { background: var(--michelin-bg); border-color: var(--michelin-red); }
   .kawaii-pin.spa { background: var(--spa-bg); border-color: var(--spa-purple); }
+  .kawaii-pin.market { background: var(--market-bg); border-color: var(--market-orange); }
   .kawaii-pin .pin-num {
     position: absolute; top: -6px; right: -6px; background: var(--cocoa); color: #fff;
     font-size: 9px; width: 16px; height: 16px; border-radius: 50%;
@@ -122,6 +141,7 @@
   }
   .kawaii-pin.michelin .pin-num { background: var(--michelin-red); }
   .kawaii-pin.spa .pin-num { background: var(--spa-purple); }
+  .kawaii-pin.market .pin-num { background: var(--market-orange); }
 
   .panel {
     background-color: var(--cream);
@@ -130,10 +150,10 @@
     border-top: 3px solid var(--cocoa); border-radius: 22px 22px 0 0;
     padding: 8px 14px max(18px, env(safe-area-inset-bottom));
     box-shadow: 0 -4px 16px rgba(92, 64, 51, 0.14);
-    z-index: 1000; height: 44dvh; overflow-y: auto;
+    z-index: 1000; height: 42dvh; overflow-y: auto;
     -webkit-overflow-scrolling: touch; flex-shrink: 0; transition: height 0.25s ease;
   }
-  .panel.expanded { height: 65dvh; }
+  .panel.expanded { height: 64dvh; }
   .panel.collapsed { height: 122px; }
 
   .panel-header-bar { display: flex; align-items: center; justify-content: center; position: relative; padding: 4px 0 10px; cursor: pointer; }
@@ -162,6 +182,7 @@
   }
   .next-card.michelin-card { border-color: var(--michelin-red); box-shadow: 3px 3px 0 #ffc2c2; }
   .next-card.spa-card { border-color: var(--spa-purple); box-shadow: 3px 3px 0 #e0aaff; }
+  .next-card.market-card { border-color: var(--market-orange); box-shadow: 3px 3px 0 #ffd8a8; }
 
   .badge-row { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 6px; }
   .badge {
@@ -173,6 +194,8 @@
   .badge.time { background: var(--yellow); }
   .badge.michelin-badge { background: var(--michelin-red); color: #fff; border-color: var(--cocoa); }
   .badge.spa-badge { background: var(--spa-purple); color: #fff; border-color: var(--cocoa); }
+  .badge.market-badge { background: var(--market-orange); color: #fff; border-color: var(--cocoa); }
+  .badge.region-badge { background: var(--blue-soft); color: var(--cocoa); border-color: var(--cocoa); }
 
   .next-title { font-weight: 700; font-size: 16px; line-height: 1.3; color: var(--cocoa); margin-bottom: 4px; }
   .meta-line { font-size: 12.5px; color: var(--cocoa-light); margin-bottom: 8px; line-height: 1.45; }
@@ -210,6 +233,7 @@
   }
   .dist-pill.michelin-pill { background: var(--michelin-bg); border-color: var(--michelin-red); color: var(--michelin-red); }
   .dist-pill.spa-pill { background: var(--spa-bg); border-color: var(--spa-purple); color: var(--spa-purple); }
+  .dist-pill.market-pill { background: var(--market-bg); border-color: var(--market-orange); color: var(--market-orange); }
 
   .leaflet-popup-content-wrapper {
     border: 2.5px solid var(--cocoa); border-radius: 16px; box-shadow: 3px 3px 0 rgba(92, 64, 51, 0.25);
@@ -241,21 +265,26 @@
     </div>
     <div class="title-text-box">
       <div class="title-text">清邁・清萊散步地圖</div>
-      <div class="title-sub">2027/01/23–28 · 吉伊卡哇 v5 (含米其林&amp;按摩)</div>
+      <div class="title-sub">2027/01/23–28 · 吉伊卡哇 v7 (含米其林/按摩/市集)</div>
     </div>
   </div>
   <button class="loc-btn" onclick="locateUser()">📍 定位我</button>
 </div>
 
-<div class="days" id="day-tabs">
-  <button class="day-btn active" onclick="renderDay(1)">🌸 Day 1</button>
-  <button class="day-btn" onclick="renderDay(2)">🐘 Day 2</button>
-  <button class="day-btn" onclick="renderDay(3)">♨️ Day 3</button>
-  <button class="day-btn" onclick="renderDay(4)">💙 Day 4</button>
-  <button class="day-btn" onclick="renderDay(5)">🦁 Day 5</button>
-  <button class="day-btn" onclick="renderDay(6)">✨ Day 6</button>
-  <button class="day-btn michelin-tab" onclick="renderDay('michelin')">🌟 米其林美食</button>
-  <button class="day-btn spa-tab" onclick="renderDay('spa')">💆 高評按摩SPA</button>
+<div class="tabs-container">
+  <div class="days" id="day-tabs">
+    <button class="day-btn active" onclick="renderDay(1)">🌸 Day 1</button>
+    <button class="day-btn" onclick="renderDay(2)">🐘 Day 2</button>
+    <button class="day-btn" onclick="renderDay(3)">♨️ Day 3</button>
+    <button class="day-btn" onclick="renderDay(4)">💙 Day 4</button>
+    <button class="day-btn" onclick="renderDay(5)">🦁 Day 5</button>
+    <button class="day-btn" onclick="renderDay(6)">✨ Day 6</button>
+  </div>
+  <div class="special-tabs">
+    <button class="day-btn michelin-tab" onclick="renderDay('michelin')">🌟 米其林/美食</button>
+    <button class="day-btn spa-tab" onclick="renderDay('spa')">💆 高評按摩SPA</button>
+    <button class="day-btn market-tab" onclick="renderDay('market')">🏮 夜市/市集</button>
+  </div>
 </div>
 
 <div class="map-wrap">
@@ -282,8 +311,9 @@ const dayCheers = {
   4: { char: 'chiikawa', bg: '#ffe6ee', sticker: '藍色冰淇淋超讚！', text: '吉伊：今天有金三角遊船跟超美藍廟！別忘了吃蝶豆花椰子冰淇淋！' },
   5: { char: 'usagi', bg: '#fff9d6', sticker: 'プルャ！茶園跑跳！', text: '烏薩奇：ウラ！早上 08:00 出發去聖獅公園！晚上住超棒泳池別墅！' },
   6: { char: 'hachiware', bg: '#e6f4ff', sticker: '下次再一起來玩！', text: '小八：滿載回憶回家囉～廢氏專車 08:30 準時送大家去機場！' },
-  'michelin': { char: 'chiikawa', bg: '#ffe5e5', sticker: 'もぐもぐ！米其林！', text: '吉伊：清邁 2027 誕生首間米其林一星啦！還有超多平價必比登美食可以順路吃！' },
-  'spa': { char: 'hachiware', bg: '#f3e8ff', sticker: '放鬆按摩超療癒！', text: '小八：走累了就來按一下吧！這邊幫大家整理了清邁與清萊評價 4.9 星的按摩店喔！' }
+  'michelin': { char: 'chiikawa', bg: '#ffe5e5', sticker: 'もぐもぐ！清邁&清萊美食！', text: '吉伊：同時收錄了清邁米其林餐廳與清萊必吃河景/在地美食！點清單就能看導覽囉！' },
+  'spa': { char: 'hachiware', bg: '#f3e8ff', sticker: '放鬆按摩超療癒！', text: '小八：走累了就來按一下吧！這邊幫大家整理了清邁與清萊評價最高的按摩店喔！' },
+  'market': { char: 'usagi', bg: '#fff2e0', sticker: 'ウラ！逛夜市買伴手禮！', text: '烏薩奇：ヤハ！已幫大家對好每天飯店附近「有營業」的市集跟夜市，照著逛不撲空！' }
 };
 
 const itinerary = {
@@ -333,98 +363,207 @@ const itinerary = {
     { time: "09:00", name: "清邁國際機場 (CNX)", type: "transit", icon: "✈️", lat: 18.7668, lng: 98.9626, wheel: "ok", wheelText: "♿ 商務櫃檯優先", guide: "辦理 VAT 退稅核章、華航商務櫃檯託運與登機，搭乘 CI852（11:25）返抵桃園 T1（15:55）。", must: "桃園 T1 已約好接送（哈佛 $900／龍江路 2 台休旅車 $1,400）。", tip: "祝全家旅途平安，滿載泰北回憶回家囉！🐻✨" }
   ],
   'michelin': [
+    // 清邁地區
     {
-      time: "米其林一星", name: "Belén by Paulo Airaudo", type: "michelin", icon: "⭐", lat: 18.7819, lng: 98.9998,
-      wheel: "ok", wheelText: "♿ 五星飯店內", badgeLabel: "1 Michelin Star",
+      time: "清邁 · 米其林一星", name: "Belén by Paulo Airaudo", region: "清邁", type: "michelin", icon: "⭐", lat: 18.7819, lng: 98.9998,
+      wheel: "ok", wheelText: "♿ 五星飯店內", badgeLabel: "清邁 | 1 Star",
       guide: "《2027 泰國米其林指南》新科清邁歷史首間「米其林一星」餐廳！位於 InterContinental Chiang Mai The Mae Ping 飯店內，就在萬豪飯店對面步行可達。",
       must: "主廚 Paulo Airaudo 的當代創意歐陸料理。",
       tip: "強烈建議提前線上訂位。"
     },
     {
-      time: "必比登推介", name: "黑森林餐廳 (Khaomao-Khaofang)", type: "michelin", icon: "🌿", lat: 18.7327, lng: 98.9234,
-      wheel: "warn", wheelText: "⚠️ 石板路微濕", badgeLabel: "Bib Gourmand",
+      time: "清邁 · 必比登推介", name: "黑森林餐廳 (Khaomao-Khaofang)", region: "清邁", type: "michelin", icon: "🌿", lat: 18.7327, lng: 98.9234,
+      wheel: "warn", wheelText: "⚠️ 石板路微濕", badgeLabel: "清邁 | Bib Gourmand",
       guide: "連續多年獲得米其林必比登，我們 Day 1 晚上 19:00 已確認訂位！",
       must: "必點：柚子沙拉、酥炸鮮魚、冬蔭功湯。",
       tip: "夜間森林造景極美，走路留意階梯與濕滑。"
     },
     {
-      time: "必比登推介", name: "Roti Pa Day (塔佩路香蕉煎餅)", type: "michelin", icon: "🥞", lat: 18.7875, lng: 98.9942,
-      wheel: "ok", wheelText: "♿ 路邊攤平面", badgeLabel: "Bib Gourmand",
+      time: "清邁 · 必比登推介", name: "Roti Pa Day (塔佩路香蕉煎餅)", region: "清邁", type: "michelin", icon: "🥞", lat: 18.7875, lng: 98.9942,
+      wheel: "ok", wheelText: "♿ 路邊攤平面", badgeLabel: "清邁 | Bib Gourmand",
       guide: "就在塔佩門附近、週日夜市動線上的超人氣米其林必比登街頭小攤！",
       must: "必吃：外酥內嫩的煉乳香蕉煎餅（฿ 平價銅板美食）。",
       tip: "通常傍晚後營業，非常適合逛完夜市當宵夜。"
     },
     {
-      time: "必比登推介", name: "Khao Soi Mae Sai (泰北咖哩麵)", type: "michelin", icon: "🍜", lat: 18.8035, lng: 98.9698,
-      wheel: "ok", wheelText: "♿ 平面好推", badgeLabel: "Bib Gourmand",
+      time: "清邁 · 必比登推介", name: "Khao Soi Mae Sai (泰北咖哩麵)", region: "清邁", type: "michelin", icon: "🍜", lat: 18.8035, lng: 98.9698,
+      wheel: "ok", wheelText: "♿ 平面好推", badgeLabel: "清邁 | Bib Gourmand",
       guide: "清邁最傳奇的泰北金麵（Khao Soi）名店，濃郁椰奶咖哩湯頭搭配炸脆麵，價格超親民。",
       must: "必點：牛肉或雞腿咖哩麵（Khao Soi）。",
       tip: "只開午餐時段且週日公休，建議上午 11:00 前去避開排隊。"
     },
     {
-      time: "必比登推介", name: "Huen Muan Jai (蘭納傳統料理)", type: "michelin", icon: "🍛", lat: 18.7945, lng: 98.9722,
-      wheel: "ok", wheelText: "♿ 庭園平緩", badgeLabel: "Bib Gourmand",
+      time: "清邁 · 必比登推介", name: "Huen Muan Jai (蘭納傳統料理)", region: "清邁", type: "michelin", icon: "🍛", lat: 18.7945, lng: 98.9722,
+      wheel: "ok", wheelText: "♿ 庭園平緩", badgeLabel: "清邁 | Bib Gourmand",
       guide: "主廚曾參加《鐵人料理》的經典泰北家常菜餐廳，綠意盎然的蘭納木屋庭園非常適合家庭聚餐。",
       must: "必點：泰北拼盤（含炸豬皮、香腸、青辣椒醬）、咖哩豬肉。",
       tip: "位於古城西側，離萬豪車程約 10–15 分鐘。"
     },
     {
-      time: "必比登推介", name: "Magnolia Café", type: "michelin", icon: "🍲", lat: 18.7968, lng: 98.9922,
-      wheel: "ok", wheelText: "♿ 室內舒適", badgeLabel: "Bib Gourmand",
+      time: "清邁 · 必比登推介", name: "Magnolia Café", region: "清邁", type: "michelin", icon: "🍲", lat: 18.7968, lng: 98.9922,
+      wheel: "ok", wheelText: "♿ 室內舒適", badgeLabel: "清邁 | Bib Gourmand",
       guide: "古城北側的質感泰菜咖啡館風格餐廳，環境舒適且菜色精緻。",
       must: "必點：椰奶雞湯、泰式拌炒與手工甜點。",
       tip: "很適合不想吃路邊攤時坐下來吹冷氣用餐。"
     },
     {
-      time: "必比登推介", name: "Gongkham (Mae Rim)", type: "michelin", icon: "🌶️", lat: 18.9188, lng: 98.9435,
-      wheel: "ok", wheelText: "♿ 平面餐廳", badgeLabel: "Bib Gourmand",
+      time: "清邁 · 必比登推介", name: "Gongkham (Mae Rim)", region: "清邁", type: "michelin", icon: "🌶️", lat: 18.9188, lng: 98.9435,
+      wheel: "ok", wheelText: "♿ 平面餐廳", badgeLabel: "清邁 | Bib Gourmand",
       guide: "2026 新入選必比登的泰北傳統菜，位置剛好在 Day 1 大象便便造紙公園附近！",
       must: "必點：Kaeng Khae、青辣椒醬配炸豬肝。",
       tip: "現點現做，風味非常道地。"
+    },
+    // 清萊地區（高評價河景、蘭納經典與在地必吃）
+    {
+      time: "清萊 · 河畔必吃", name: "Chivit Thamma Da Coffee House", region: "清萊", type: "michelin", icon: "🏡", lat: 19.9195, lng: 99.8322,
+      wheel: "ok", wheelText: "♿ 歐風花園平緩", badgeLabel: "清萊 | 河畔人氣",
+      guide: "清萊最具代表性的純白歐風河畔莊園餐廳，就在 Kok River 河邊，距離我們住的 Kahavadi 希爾頓非常近！",
+      must: "必點：泰北融合菜、手工蛋糕與水果冰沙。",
+      tip: "花園景觀極美，非常適合長輩拍照與悠閒下午茶。"
+    },
+    {
+      time: "清萊 · 河景老字號", name: "Lu Lam Restaurant (หลู้ลำ)", region: "清萊", type: "michelin", icon: "🐟", lat: 19.9175, lng: 99.8380,
+      wheel: "ok", wheelText: "♿ 河畔平台", badgeLabel: "清萊 | 泰北經典",
+      guide: "清萊開業數十年的河畔老字號泰北菜名店，坐在木造露台看 Kok River 河景用餐很有氣氛。",
+      must: "必點：炸泰北香腸、酸辣魚湯、炸豬肉拼盤。",
+      tip: "離 The Riverie 與藍廟都不遠，晚餐時段常客滿。"
+    },
+    {
+      time: "清萊 · 在地名店", name: "Barrab Restaurant", region: "清萊", type: "michelin", icon: "🥘", lat: 19.9088, lng: 99.8315,
+      wheel: "ok", wheelText: "♿ 室內冷氣舒適", badgeLabel: "清萊 | 質感家常",
+      guide: "清萊市區評價極高的精緻泰北家庭料理餐廳，裝潢溫馨、擺盤清爽且口味不死鹹，很合台灣人口味。",
+      must: "必點：青檸蒸魚、酥脆豬肉與綠咖哩。",
+      tip: "距離金色鐘樓與清萊夜市非常近，步行即可到達。"
+    },
+    {
+      time: "清萊 · 在地老店", name: "Phu Lae Restaurant", region: "清萊", type: "michelin", icon: "🍍", lat: 19.9065, lng: 99.8312,
+      wheel: "ok", wheelText: "♿ 市區平緩", badgeLabel: "清萊 | 經典泰北",
+      guide: "清萊市區知名老店，以「普萊鳳梨（Phulae Pineapple）」入菜與道地泰北菜聞名。",
+      must: "必點：清萊鳳梨炒飯、烤豬頸肉與泰北沙拉。",
+      tip: "份量紮實、價格親民，非常適合 6 位家人點一桌合菜。"
+    },
+    {
+      time: "清萊 · 排隊小吃", name: "Khao Soi Phor Jai (泰北咖哩麵)", region: "清萊", type: "michelin", icon: "🍜", lat: 19.9038, lng: 99.8330,
+      wheel: "ok", wheelText: "♿ 街邊平緩", badgeLabel: "清萊 | 在地金麵",
+      guide: "清萊市區數一數二的泰北金麵（Khao Soi）老字號，湯頭濃郁帶椰香，價格平實。",
+      must: "必點：雞腿或牛肉 Khao Soi、豬肉沙嗲串。",
+      tip: "營業時間以白天為主（售完為止），適合中午順路吃。"
     }
   ],
   'spa': [
+    // 清邁地區
     {
-      time: "⭐ 4.9 (清邁)", name: "Kunlarat Massage", type: "spa", icon: "💆", lat: 18.7852, lng: 99.0005,
-      wheel: "ok", wheelText: "♿ 夜市區好推", badgeLabel: "★4.9 Night Bazaar",
+      time: "清邁 · ⭐ 4.9", name: "Kunlarat Massage", region: "清邁", type: "spa", icon: "💆", lat: 18.7852, lng: 99.0005,
+      wheel: "ok", wheelText: "♿ 夜市區好推", badgeLabel: "清邁 | ★4.9",
       guide: "距離我們住的萬豪酒店（Chiang Mai Marriott）非常近！主打道地臥佛寺（Wat Pho）風格泰式古法按摩。",
       must: "推薦：泰式古法按摩、肩頸背舒壓。",
       tip: "逛完夜市走路就能回去飯店，超適合晚上放鬆！"
     },
     {
-      time: "⭐ 4.9 (清邁)", name: "Zira Spa", type: "spa", icon: "🌸", lat: 18.7918, lng: 98.9905,
-      wheel: "ok", wheelText: "♿ 空間寬敞", badgeLabel: "★4.9 古城區",
+      time: "清邁 · ⭐ 4.9", name: "Zira Spa", region: "清邁", type: "spa", icon: "🌸", lat: 18.7918, lng: 98.9905,
+      wheel: "ok", wheelText: "♿ 空間寬敞", badgeLabel: "清邁 | ★4.9",
       guide: "古城區評價最高的頂級精品 Spa 之一，蘭納殖民風格建築搭配安靜典雅的包廂。",
       must: "推薦：蘭納草藥球按摩、精油芳療。",
       tip: "環境安靜優雅，非常適合帶長輩去享受。"
     },
     {
-      time: "⭐ 4.9 (清邁)", name: "SiamDara Massage CNX", type: "spa", icon: "🌿", lat: 18.7845, lng: 98.9985,
-      wheel: "ok", wheelText: "♿ 夜市區平緩", badgeLabel: "★4.9 Night Bazaar",
+      time: "清邁 · ⭐ 4.9", name: "SiamDara Massage CNX", region: "清邁", type: "spa", icon: "🌿", lat: 18.7845, lng: 98.9985,
+      wheel: "ok", wheelText: "♿ 夜市區平緩", badgeLabel: "清邁 | ★4.9",
       guide: "長康路夜市區高評價按摩店，師傅手法到位、環境整潔舒適。",
       must: "推薦：足部按摩、泰式油壓。",
       tip: "建議事先預約晚間時段。"
     },
     {
-      time: "⭐ 4.9 (清邁)", name: "Muse Massage and Spa", type: "spa", icon: "✨", lat: 18.7980, lng: 98.9690,
-      wheel: "ok", wheelText: "♿ 室內質感佳", badgeLabel: "★4.9 寧曼區",
+      time: "清邁 · ⭐ 4.9", name: "Muse Massage and Spa", region: "清邁", type: "spa", icon: "✨", lat: 18.7980, lng: 98.9690,
+      wheel: "ok", wheelText: "♿ 室內質感佳", badgeLabel: "清邁 | ★4.9",
       guide: "寧曼區超高分文青風按摩館，裝潢柔和放鬆，備品香味也很受好評。",
       must: "推薦：香氛精油按摩、頭部舒壓。",
       tip: "若安排去寧曼路逛街可順路預約。"
     },
+    // 清萊地區
     {
-      time: "⭐ 4.9 (清萊)", name: "Siamese Spa", type: "spa", icon: "🪷", lat: 19.9045, lng: 99.8325,
-      wheel: "ok", wheelText: "♿ 環境整潔", badgeLabel: "★4.9 (348則評論)",
+      time: "清萊 · ⭐ 4.9", name: "Siamese Spa", region: "清萊", type: "spa", icon: "🪷", lat: 19.9045, lng: 99.8325,
+      wheel: "ok", wheelText: "♿ 環境整潔", badgeLabel: "清萊 | ★4.9",
       guide: "清萊市區評價最高且評論數最多的 Spa 名店（4.9 星 / 348 則評論）！離鐘樓與清萊夜市都很近。",
       must: "推薦：泰式古法按摩、草藥蒸氣與精油 Spa。",
       tip: "地址：1055 Sanambin Rd；建議提前預約。"
     },
     {
-      time: "⭐ 4.6 (清萊)", name: "Natural Thai Spa & Cafe", type: "spa", icon: "☕", lat: 19.9110, lng: 99.8260,
-      wheel: "ok", wheelText: "♿ 平面好走", badgeLabel: "★4.6 清萊複合式",
+      time: "清萊 · ⭐ 4.6", name: "Natural Thai Spa & Cafe", region: "清萊", type: "spa", icon: "☕", lat: 19.9110, lng: 99.8260,
+      wheel: "ok", wheelText: "♿ 平面好走", badgeLabel: "清萊 | ★4.6",
       guide: "結合自然植栽咖啡廳與泰式 Spa 的特色小店，按完摩可以順便喝杯花草茶或咖啡。",
       must: "推薦：足部舒緩＋草本茶。",
       tip: "氛圍輕鬆自在，非常符合泰北慢活節奏。"
+    },
+    {
+      time: "清萊 · ⭐ 4.8", name: "Le Spa (by The Riverie)", region: "清萊", type: "spa", icon: "👑", lat: 19.9145, lng: 99.8365,
+      wheel: "ok", wheelText: "♿ 五星度假村內", badgeLabel: "清萊 | 五星 Spa",
+      guide: "就在我們 Day 3 入住的 The Riverie by Katathani 飯店內，按完直接回房間休息最享受！",
+      must: "推薦：蘭納皇家精油療程、足部舒緩。",
+      tip: "可於辦理 Check-in 時直接向櫃檯預約晚間時段。"
+    }
+  ],
+  'market': [
+    // Day 1 (1/23 週六) 宿：Chiang Mai Marriott Hotel
+    {
+      time: "Day 1 週六 · 17:00–23:00", name: "清邁長康路觀光夜市 (Night Bazaar)", region: "Day1 週六", type: "market", icon: "🏮", lat: 18.7852, lng: 99.0002,
+      wheel: "ok", wheelText: "♿ 平面好推", badgeLabel: "Day1 週六｜步行3分",
+      guide: "就在我們 Day 1 & Day 2 入住的「Chiang Mai Marriott Hotel」旁邊！每天晚上都有營業，包含 Anusarn Market 與 Ploen Ruedee 美食廣場。",
+      must: "大象褲、泰絲織品、現場音樂美食廣場、芒果糯米飯。",
+      tip: "離萬豪最近，吃完黑森林 20:55 回飯店後若還有體力可下樓散步。"
+    },
+    {
+      time: "Day 1 週六 · 17:00–22:00", name: "清邁週六夜市 (Wua Lai Walking Street)", region: "Day1 週六", type: "market", icon: "✨", lat: 18.7796, lng: 98.9854,
+      wheel: "warn", wheelText: "⚠️ 人潮較多", badgeLabel: "Day1 週六｜車程8分",
+      guide: "清邁兩大必逛週末夜市之一（僅週六營業），以打銀工藝街聞名，沿著清邁門南側延伸約 1 公里。",
+      must: "手工銀飾、街頭小吃、傳統蘭納手作紀念品。",
+      tip: "週六限定；從萬豪搭車過去約 8–10 分鐘。"
+    },
+    // Day 2 (1/24 週日) 宿：Chiang Mai Marriott Hotel
+    {
+      time: "Day 2 週日 · 06:30–14:00", name: "真心市集 (Jing Jai Market)", region: "Day2 週日", type: "market", icon: "🌿", lat: 18.8065, lng: 98.9955,
+      wheel: "ok", wheelText: "♿ 寬敞平坦", badgeLabel: "Day2 週日｜早市",
+      guide: "清邁最有質感的文創早市（週六、日營業），聚集有機農夫市集、手沖咖啡、棉麻服飾與插畫手作。",
+      must: "Good Goods 文創設計店、泰北有機蔬果、手工烘焙。",
+      tip: "環境乾淨有遮蔭、非常好推輪椅，適合週日白天有空檔時去。"
+    },
+    {
+      time: "Day 2 週日 · 17:00–22:30", name: "清邁週日夜市 (Sunday Night Market)", region: "Day2 週日", type: "market", icon: "🎉", lat: 18.7878, lng: 98.9896,
+      wheel: "warn", wheelText: "⚠️ 人潮較多", badgeLabel: "Day2 週日｜行程必逛",
+      guide: "全泰北規模最大的週日限定夜市！從塔佩門一路延伸至帕邢寺，整個古城中心化身為超大型步行市集。",
+      must: "塔佩門拍照、手作香氛精油、木雕與現榨果汁。",
+      tip: "我們 Day 2 下午 16:30–22:45 行程已排入，記得先約好集合點。"
+    },
+    // Day 3 (1/25 週一) 宿：The Riverie by Katathani
+    {
+      time: "Day 3 週一 · 18:00–23:00", name: "清萊夜市 (Chiang Rai Night Bazaar)", region: "Day3 週一", type: "market", icon: "🍲", lat: 19.9056, lng: 99.8342,
+      wheel: "ok", wheelText: "♿ 平面好推", badgeLabel: "Day3 週一｜飯店有接駁",
+      guide: "清萊市區每晚營業的夜市，我們 Day 3 晚上 20:00 看完金色鐘樓燈光秀後就能順路散步逛逛！",
+      must: "小陶鍋（Jim Jum）、少數民族織品包、現場歌舞表演。",
+      tip: "The Riverie 飯店有提供夜市接駁車（THB 60/人），也可請包車順路停靠。"
+    },
+    // Day 4 (1/26 週二) 宿：Kahavadi Chiang Rai (Hilton)
+    {
+      time: "Day 4 週二 · 18:00–23:00", name: "清萊夜市 (二訪・週二照常營業)", region: "Day4 週二", type: "market", icon: "🛍️", lat: 19.9056, lng: 99.8342,
+      wheel: "ok", wheelText: "♿ 平面好推", badgeLabel: "Day4 週二｜車程10分",
+      guide: "從 Kahavadi Chiang Rai 希爾頓過橋至市區約 10 分鐘，吃完 LA OLA 地中海晚餐後非常適合再來補買伴手禮。",
+      must: "前一天沒買夠的零食、果乾與清萊茶葉可一次補齊。",
+      tip: "離金色鐘樓很近，整點可順便再看一次燈光秀。"
+    },
+    // Day 5 (1/27 週三) 宿：Rarin Villas 拉林別墅
+    {
+      time: "Day 5 週三 · 17:00–23:00", name: "長康路夜市 (Night Bazaar・週三營業)", region: "Day5 週三", type: "market", icon: "🏮", lat: 18.7852, lng: 99.0002,
+      wheel: "ok", wheelText: "♿ 平面好推", badgeLabel: "Day5 週三｜過橋即達",
+      guide: "從 Rarin Villas 拉林別墅過濱河（Ping River）往市區方向約 5–8 分鐘車程，週三晚間照常營業。",
+      must: "最後一晚採買泰北伴手禮、泰國藥妝與夜市點心。",
+      tip: "我們 Day 5 解散地點在 Rarin Villas，若想去逛可叫 Grab 來回很方便。"
+    },
+    {
+      time: "Day 5 週三 · 08:00–17:00", name: "瓦洛洛市場 (Warorot Market / 龍眼市場)", region: "Day5 週三", type: "market", icon: "🥭", lat: 18.7905, lng: 99.0014,
+      wheel: "ok", wheelText: "♿ 室內攤位", badgeLabel: "Day5 週三｜伴手禮首選",
+      guide: "離 Rarin Villas 超近的清邁百年大市場！想買最便宜的芒果乾、泰北香腸、腰果與草藥包來這裡準沒錯。",
+      must: "阿媽牌芒果乾、泰北炸豬皮、蝦餅與蜂蜜。",
+      tip: "白天營業至傍晚約 17:00，建議抵達 Rarin Villas 前先順路採買。"
     }
   ]
 };
@@ -480,7 +619,6 @@ function renderDay(day) {
       .bindPopup(`<div class="popup-title">${i+1}. ${s.icon} ${s.name}</div><div class="popup-time">${s.badgeLabel ? '🏷️ ' + s.badgeLabel : '⏰ ' + s.time} ｜ ${s.wheelText}</div><div class="popup-guide">${s.guide}</div><a class="popup-link" href="https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}" target="_blank">🧭 Google Maps 導航</a>`)
       .on('click', () => { selectedStopIdx = i; updatePanel(true); });
   });
-  // 米其林與按摩為獨立推薦清單，不畫虛線串連
   if (typeof day === 'number' && latlngs.length > 1) {
     L.polyline(latlngs, { color: '#ff8fab', weight: 4.5, dashArray: '9, 9' }).addTo(dayLayer);
   }
@@ -503,31 +641,33 @@ async function updatePanel(keepSelection) {
   const panel = document.getElementById('info-panel');
   const isMichelin = currentDay === 'michelin';
   const isSpa = currentDay === 'spa';
-  const cardExtraClass = isMichelin ? 'michelin-card' : (isSpa ? 'spa-card' : '');
-  const pillExtraClass = isMichelin ? 'michelin-pill' : (isSpa ? 'spa-pill' : '');
+  const isMarket = currentDay === 'market';
+  const isSpecial = isMichelin || isSpa || isMarket;
+  const cardExtraClass = isMichelin ? 'michelin-card' : (isSpa ? 'spa-card' : (isMarket ? 'market-card' : ''));
+  const pillExtraClass = isMichelin ? 'michelin-pill' : (isSpa ? 'spa-pill' : (isMarket ? 'market-pill' : ''));
 
   if (keepSelection && selectedStopIdx !== null && stops[selectedStopIdx]) {
     const s = stops[selectedStopIdx];
     const wClass = s.wheel === 'ok' ? 'wheel-ok' : 'wheel-warn';
-    const distLine = userPos ? `距離目前位置約 <b>${haversine(userPos.lat, userPos.lng, s.lat, s.lng).toFixed(1)} km</b>` : `${isMichelin || isSpa ? '特色標籤' : '預定時間'}：<b>${s.time}</b>`;
-    const mainBadge = isMichelin ? `<span class="badge michelin-badge">🌟 ${s.badgeLabel || '米其林'}</span>` : (isSpa ? `<span class="badge spa-badge">💆 ${s.badgeLabel || '高評價'}</span>` : `<span class="badge time">⏰ ${s.time}</span>`);
+    const distLine = userPos ? `距離目前位置約 <b>${haversine(userPos.lat, userPos.lng, s.lat, s.lng).toFixed(1)} km</b>` : `${isSpecial ? '分類/營業' : '預定時間'}：<b>${s.time}</b>`;
+    const mainBadge = isMichelin ? `<span class="badge michelin-badge">🌟 ${s.badgeLabel || '推薦美食'}</span>` : (isSpa ? `<span class="badge spa-badge">💆 ${s.badgeLabel || '高評價'}</span>` : (isMarket ? `<span class="badge market-badge">🏮 ${s.badgeLabel || '營業中'}</span>` : `<span class="badge time">⏰ ${s.time}</span>`));
 
-    const listHtml = stops.map((item, idx) => `<div class="nearby-item ${idx === selectedStopIdx ? 'selected' : ''}" onclick="focusStop(${idx})"><div class="item-left"><div class="item-icon">${item.icon}</div><div class="item-info"><div class="item-name">${idx+1}. ${item.name}</div><div class="item-sub">${item.time} · ${item.wheelText}</div></div></div><span class="dist-pill ${pillExtraClass}">${userPos ? haversine(userPos.lat, userPos.lng, item.lat, item.lng).toFixed(1) + ' km' : '導覽'}</span></div>`).join('');
-    panel.innerHTML = `${getPanelHeader()}${getCheerBanner(currentDay)}<div class="next-card ${cardExtraClass}"><div class="badge-row">${mainBadge}<span class="badge ${wClass}">${s.wheelText}</span></div><div class="next-title">${s.icon} ${s.name}</div><div class="meta-line">${distLine}</div><div class="guide-box"><p>${s.guide}</p><p><b>✨ 亮點／必點：</b>${s.must}</p><p><b>💡 貼心提醒：</b>${s.tip}</p></div><div class="btn-row"><a class="nav-btn" href="https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}" target="_blank">🧭 導航前往</a><a class="nav-btn secondary" href="javascript:void(0)" onclick="map.flyTo([${s.lat}, ${s.lng}], 16)">🔍 放大地圖</a></div></div><div class="section-label">${isMichelin ? '🌟 米其林推薦清單' : (isSpa ? '💆 高評價按摩 / Spa 清單' : `📋 Day ${currentDay} 全部行程`)} (${stops.length} 處)</div><div class="nearby-list">${listHtml}</div>`;
+    const listHtml = stops.map((item, idx) => `<div class="nearby-item ${idx === selectedStopIdx ? 'selected' : ''}" onclick="focusStop(${idx})"><div class="item-left"><div class="item-icon">${item.icon}</div><div class="item-info"><div class="item-name">${idx+1}. ${item.name}</div><div class="item-sub">${item.time} · ${item.wheelText}</div></div></div><span class="dist-pill ${pillExtraClass}">${userPos ? haversine(userPos.lat, userPos.lng, item.lat, item.lng).toFixed(1) + ' km' : (item.region || '導覽')}</span></div>`).join('');
+    panel.innerHTML = `${getPanelHeader()}${getCheerBanner(currentDay)}<div class="next-card ${cardExtraClass}"><div class="badge-row">${mainBadge}<span class="badge ${wClass}">${s.wheelText}</span></div><div class="next-title">${s.icon} ${s.name}</div><div class="meta-line">${distLine}</div><div class="guide-box"><p>${s.guide}</p><p><b>✨ 亮點／必點：</b>${s.must}</p><p><b>💡 貼心提醒：</b>${s.tip}</p></div><div class="btn-row"><a class="nav-btn" href="https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}" target="_blank">🧭 導航前往</a><a class="nav-btn secondary" href="javascript:void(0)" onclick="map.flyTo([${s.lat}, ${s.lng}], 16)">🔍 放大地圖</a></div></div><div class="section-label">${isMichelin ? '🌟 清邁&amp;清萊推薦美食清單' : (isSpa ? '💆 清邁&amp;清萊高評價按摩清單' : (isMarket ? '🏮 當日住宿附近營業夜市/市集' : `📋 Day ${currentDay} 全部行程`))} (${stops.length} 處)</div><div class="nearby-list">${listHtml}</div>`;
     panel.scrollTop = 0; return;
   }
 
   if (!userPos) {
-    const titleStr = isMichelin ? '點下方餐廳看「米其林指南亮點」' : (isSpa ? '點下方店家看「按摩推薦細節」' : '點下方景點看「專業導遊解說」');
-    const listHtml = stops.map((s, i) => `<div class="nearby-item" onclick="focusStop(${i})"><div class="item-left"><div class="item-icon">${s.icon}</div><div class="item-info"><div class="item-name">${i+1}. ${s.name}</div><div class="item-sub">${s.time} · ${s.wheelText}</div></div></div><span class="dist-pill ${pillExtraClass}">導覽</span></div>`).join('');
-    panel.innerHTML = `${getPanelHeader()}${getCheerBanner(currentDay)}<div class="next-card ${cardExtraClass}"><div class="badge-row"><span class="badge ${isMichelin ? 'michelin-badge' : (isSpa ? 'spa-badge' : '')}">${isMichelin ? '🌟 米其林特輯' : (isSpa ? '💆 舒壓按摩特輯' : `🐾 Day ${currentDay}`)} · ${stops.length} 處</span></div><div class="next-title">${titleStr}</div><div class="meta-line">也可以點右上角「📍 定位我」，自動幫您找出離您最近的一家喔！</div></div><div class="section-label">${isMichelin ? '🌟 清邁米其林推薦清單' : (isSpa ? '💆 清邁・清萊高評價按摩清單' : '📋 今日停靠清單')}</div><div class="nearby-list">${listHtml}</div>`;
+    const titleStr = isMichelin ? '點下方餐廳看「美食亮點與必點」' : (isSpa ? '點下方店家看「按摩推薦細節」' : (isMarket ? '點下方看「當日住宿旁營業夜市」' : '點下方景點看「專業導遊解說」'));
+    const listHtml = stops.map((s, i) => `<div class="nearby-item" onclick="focusStop(${i})"><div class="item-left"><div class="item-icon">${s.icon}</div><div class="item-info"><div class="item-name">${i+1}. ${s.name}</div><div class="item-sub">${s.time} · ${s.wheelText}</div></div></div><span class="dist-pill ${pillExtraClass}">${s.region || '導覽'}</span></div>`).join('');
+    panel.innerHTML = `${getPanelHeader()}${getCheerBanner(currentDay)}<div class="next-card ${cardExtraClass}"><div class="badge-row"><span class="badge ${isMichelin ? 'michelin-badge' : (isSpa ? 'spa-badge' : (isMarket ? 'market-badge' : ''))}">${isMichelin ? '🌟 清邁&amp;清萊美食特輯' : (isSpa ? '💆 清邁&amp;清萊按摩特輯' : (isMarket ? '🏮 住宿附近夜市/市集' : `🐾 Day ${currentDay}`))} · ${stops.length} 處</span></div><div class="next-title">${titleStr}</div><div class="meta-line">點右上角「📍 定位我」可自動找出離您最近的一家！</div></div><div class="section-label">${isMichelin ? '🌟 清邁 (7間) ＋ 清萊 (5間)' : (isSpa ? '💆 清邁 (4間) ＋ 清萊 (3間)' : (isMarket ? '🏮 已依 Day 1–Day 5 住宿與星期篩選營業場次' : '📋 今日停靠清單'))}</div><div class="nearby-list">${listHtml}</div>`;
     return;
   }
 
   const indexed = stops.map((s, idx) => ({ ...s, idx, dist: haversine(userPos.lat, userPos.lng, s.lat, s.lng) })).sort((a, b) => a.dist - b.dist);
   const nearest = indexed[0];
   const wClass = nearest.wheel === 'ok' ? 'wheel-ok' : 'wheel-warn';
-  const mainBadge = isMichelin ? `<span class="badge michelin-badge">🌟 ${nearest.badgeLabel || '米其林'}</span>` : (isSpa ? `<span class="badge spa-badge">💆 ${nearest.badgeLabel || '高評價'}</span>` : `<span class="badge time">⏰ ${nearest.time}</span>`);
+  const mainBadge = isMichelin ? `<span class="badge michelin-badge">🌟 ${nearest.badgeLabel || '推薦美食'}</span>` : (isSpa ? `<span class="badge spa-badge">💆 ${nearest.badgeLabel || '高評價'}</span>` : (isMarket ? `<span class="badge market-badge">🏮 ${nearest.badgeLabel || '營業中'}</span>` : `<span class="badge time">⏰ ${nearest.time}</span>`));
   const listHtml = indexed.map(s => `<div class="nearby-item" onclick="focusStop(${s.idx})"><div class="item-left"><div class="item-icon">${s.icon}</div><div class="item-info"><div class="item-name">${s.name}</div><div class="item-sub">${s.time} · ${s.wheelText}</div></div></div><span class="dist-pill ${pillExtraClass}">${s.dist.toFixed(1)} km</span></div>`).join('');
   let routeInfo = `直線距離約 <b>${nearest.dist.toFixed(1)} km</b>`;
   try {
@@ -537,7 +677,7 @@ async function updatePanel(keepSelection) {
       const route = data.routes[0];
       routeInfo = `道路約 <b>${(route.distance / 1000).toFixed(1)} km</b> ｜ 車程約 <b>${Math.round(route.duration / 60)} 分鐘</b>`;
       if (routeLine) map.removeLayer(routeLine);
-      routeLine = L.geoJSON(route.geometry, { color: isMichelin ? '#d62828' : (isSpa ? '#7b2cbf' : '#5c4033'), weight: 4, opacity: 0.7 }).addTo(map);
+      routeLine = L.geoJSON(route.geometry, { color: isMichelin ? '#d62828' : (isSpa ? '#7b2cbf' : (isMarket ? '#e07a1a' : '#5c4033')), weight: 4, opacity: 0.7 }).addTo(map);
     }
   } catch (e) {}
   panel.innerHTML = `${getPanelHeader()}${getCheerBanner(currentDay)}<div class="next-card ${cardExtraClass}"><div class="badge-row"><span class="badge">🎀 離您最近</span>${mainBadge}<span class="badge ${wClass}">${nearest.wheelText}</span></div><div class="next-title">${nearest.icon} ${nearest.name}</div><div class="meta-line">${routeInfo}</div><div class="guide-box"><p>${nearest.guide}</p><p><b>✨ 亮點／必點：</b>${nearest.must}</p><p><b>💡 貼心提醒：</b>${nearest.tip}</p></div><div class="btn-row"><a class="nav-btn" href="https://www.google.com/maps/dir/?api=1&destination=${nearest.lat},${nearest.lng}" target="_blank">🧭 導航前往</a><a class="nav-btn secondary" href="javascript:void(0)" onclick="focusStop(${nearest.idx})">🎯 鎖定位置</a></div></div><div class="section-label">📍 依距離排序（由近到遠）</div><div class="nearby-list">${listHtml}</div>`;
